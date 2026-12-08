@@ -1,4 +1,4 @@
-#define GLFW_INCLUDE_GLCOREARB
+#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
 #include <glm/glm.hpp>
@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <string>
 #include "Model.h"
+#include "PlayerCamera.h"
 #include <cmath>
 #include <algorithm>
 
@@ -124,6 +125,14 @@ int main()
     }
 
     glfwMakeContextCurrent(window);
+
+    // load the opengl functions (needed on windows)
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+        std::cerr << "Failed to load OpenGL (glad)\n";
+        glfwTerminate();
+        return 1;
+    }
+
     glfwSwapInterval(1);
     glfwSetFramebufferSizeCallback(window, resizeWindow);
     glEnable(GL_DEPTH_TEST);
@@ -187,7 +196,7 @@ std::string globeFolder =
     "/assets/models/antique_globe/";
 
 Model globe(
-    globeFolder + "Old_Antique_Standing_Globe_.fbx",
+    globeFolder + "globe_separated.glb",
     globeFolder + "Textures/Diffuse.png"
 );
  std::string paintingFolder =
@@ -206,6 +215,18 @@ Model chest(
     chestFolder + "treasure_chest_1k.gltf",
     chestFolder + "textures/treasure_chest_diff_1k.jpg"
 );
+//req: load the player model
+std::string playerFolder =
+    std::string(PROJECT_ROOT) +
+    "/assets/models/player/";
+
+Model player(
+    playerFolder + "CesiumMan.gltf",
+    playerFolder + "CesiumMan_img0.jpg"
+);
+// mouse, keyboard and view buttons for the player camera
+setupPlayerCamera(window);
+initViewButtons();
         GLint modelLocation = glGetUniformLocation(program, "model");
         GLint viewLocation = glGetUniformLocation(program, "view");
         GLint projectionLocation =
@@ -243,9 +264,11 @@ glUniform3f(
     -1.5f, -2.5f, -2.0f
 );
 
-   glm::mat4 view = glm::lookAt(
+glm::vec3 cameraTarget(0.0f, 0.0f, 0.0f);
+
+glm::mat4 view = glm::lookAt(
     glm::vec3(3.0f, 1.8f, 3.5f),
-    glm::vec3(0.0f, 0.0f, 0.0f),
+    cameraTarget,
     glm::vec3(0.0f, 1.0f, 0.0f)
 );
 
@@ -266,6 +289,12 @@ bool chestOpen = false;
 bool oWasPressed = false;
 
 float lidAngle = 0.0f;
+// Globe interaction
+bool globeSpinning = false;
+bool eWasPressed = false;
+float globeAngle = 0.0f;
+// Player's position (moved by PlayerCamera.cpp)
+glm::vec3 playerPosition = g_playerPos;
 float lastFrameTime = static_cast<float>(glfwGetTime());
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
@@ -284,19 +313,102 @@ if (hPressed && !hWasPressed) {
 }
 
 hWasPressed = hPressed;
-// Press O to open or close the chest
+// Press O to open or close the chest when nearby
 bool oPressed = glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS;
 
-if (oPressed && !oWasPressed) {
-    chestOpen = !chestOpen;
-}
+// Chest position in the room
+glm::vec3 chestPosition(1.4f, 0.0f, -3.1f);
 
+// Maximum interaction distance
+float chestInteractionRange = 4.0f;
+
+// Calculate horizontal distance from player to chest
+float distanceToChest = glm::length(
+    glm::vec2(
+        playerPosition.x - chestPosition.x,
+        playerPosition.z - chestPosition.z
+    )
+);
+// Debug: show distance when O is pressed
+if (oPressed && !oWasPressed) {
+    std::cout << "Distance to chest: "
+              << distanceToChest << std::endl;
+}
+// Debug chest interaction
+if (oPressed && !oWasPressed) {
+    std::cout << "Player X: " << playerPosition.x
+              << " Z: " << playerPosition.z
+              << " | Chest X: " << chestPosition.x
+              << " Z: " << chestPosition.z
+              << " | Distance: " << distanceToChest
+              << " | Range: " << chestInteractionRange
+              << std::endl;
+}
+// Open or close only when close enough
+if (oPressed && !oWasPressed) {
+
+    std::cout << "Distance to chest: "
+              << distanceToChest << std::endl;
+
+    if (distanceToChest <= chestInteractionRange) {
+        chestOpen = !chestOpen;
+        std::cout << "Chest toggled!" << std::endl;
+    } else {
+        std::cout << "Too far from chest!" << std::endl;
+    }
+}
 oWasPressed = oPressed;
+// Detect a single press of E
+bool ePressed = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS;
+
+// Globe interaction position and range
+glm::vec3 globePosition(-1.8f, -0.05f, 0.3f);
+float globeInteractionRange = 3.5f;
+
+// Use the player's actual position
+glm::vec3 cameraPosition = playerPosition;
+
+// Calculate horizontal distance to the globe
+float distanceToGlobe = glm::length(
+    glm::vec2(
+        cameraPosition.x - globePosition.x,
+        cameraPosition.z - globePosition.z
+    )
+);
+
+// Rotate globe only when the player is nearby
+if (ePressed && !eWasPressed && !globeSpinning) {
+
+    std::cout << "Distance to globe: "
+              << distanceToGlobe << std::endl;
+
+    if (distanceToGlobe <= globeInteractionRange) {
+        globeSpinning = true;
+        globeAngle = 0.0f;
+
+        std::cout << "Globe rotating!" << std::endl;
+    } else {
+        std::cout << "Too far from globe!" << std::endl;
+    }
+}
+eWasPressed = ePressed;
 // Move the lid gradually toward its target angle
 float currentTime = static_cast<float>(glfwGetTime());
 float deltaTime = currentTime - lastFrameTime;
 lastFrameTime = currentTime;
+//req: move and turn the player (frame-rate independent)
+processInput(window, deltaTime);
+playerPosition = g_playerPos;
+// Animate the globe after interaction
+if (globeSpinning) {
+    globeAngle += 120.0f * deltaTime;
 
+    // Complete one full rotation, then reset
+    if (globeAngle >= 360.0f) {
+        globeAngle = 0.0f;
+        globeSpinning = false;
+    }
+}
 float targetAngle = chestOpen ? -75.0f : 0.0f;
 float animationSpeed = 60.0f;
 
@@ -315,18 +427,20 @@ if (lidAngle < targetAngle) {
             if (width == 0 || height == 0) {
                 continue;
             }
-
+//req: camera view for the current mode (first/third person, top, front, side, perspective)
+view = getViewMatrix(horrorMode, currentTime);
+glUniformMatrix4fv(
+    viewLocation,
+    1,
+    GL_FALSE,
+    glm::value_ptr(view)
+);
             glViewport(0, 0, width, height);
             glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            glm::mat4 projection = glm::perspective(
-                glm::radians(45.0f),
-                static_cast<float>(width) /
-                    static_cast<float>(height),
-                0.1f,
-                100.0f
-            );
+            //req: perspective or orthographic projection for the current view
+            glm::mat4 projection = getProjectionMatrix(width, height);
 
             glUniformMatrix4fv(
                 projectionLocation, 1, GL_FALSE,
@@ -395,7 +509,10 @@ glUniform3fv(
 glUniform3fv(
     glGetUniformLocation(program, "spotDirection"),
     1, glm::value_ptr(spotDirection)
-);// Place the floor below the furniture
+);
+//req: switch scenes (scene 1 is drawn only when it is the current scene)
+if (g_currentScene == 1) {
+// Place the floor below the furniture
 glm::mat4 floorModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(0.0f, -0.65f, 0.0f)
@@ -461,7 +578,32 @@ globeModel = glm::scale(
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(globeModel)
 );
-globe.draw();
+
+// Temporarily display mesh 1 only
+// Draw the stationary globe stand
+glUniformMatrix4fv(
+    modelLocation, 1, GL_FALSE, glm::value_ptr(globeModel)
+);
+globe.drawMesh(0);
+
+// Center of the globe sphere
+glm::vec3 sphereCenter(-0.0639353f, 0.346364f, 0.081445f);
+
+// Rotate the sphere around its own center
+glm::mat4 sphereModel = glm::translate(globeModel, sphereCenter);
+
+sphereModel = glm::rotate(
+    sphereModel,
+    glm::radians(globeAngle),
+    glm::vec3(0.0f, 1.0f, 0.0f)
+);
+sphereModel = glm::translate(sphereModel, -sphereCenter);
+
+// Draw only the rotating sphere
+glUniformMatrix4fv(
+    modelLocation, 1, GL_FALSE, glm::value_ptr(sphereModel)
+);
+globe.drawMesh(1);
 // Hang the painting beside the clock
 glm::mat4 paintingModel = glm::translate(
     glm::mat4(1.0f),
@@ -492,7 +634,13 @@ chestModel = glm::scale(
     glm::vec3(chestScale)
 );
 // The chest is drawn later so its lid can move separately.
-glm::mat4 tableModel(1.0f);
+// Position the table so its lowest point touches the floor
+float tableFloorHeight = -0.65f;
+
+glm::mat4 tableModel = glm::translate(
+    glm::mat4(1.0f),
+    glm::vec3(0.0f, tableFloorHeight - table.getBottom(), 0.0f)
+);
 
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(tableModel)
@@ -501,9 +649,14 @@ table.draw();
 // Start near the left edge of the table
 // Rest the lamp base on the tabletop
 float lampScale = 0.25f;
-float tableTop = -table.getBottom();
-float lampHeight = tableTop - lamp.getBottom() * lampScale;
 
+// Table's new position after lowering it to the floor
+float tableY = tableFloorHeight - table.getBottom();
+
+// Calculate the tabletop height using the table's upper bound
+float tableTop = tableY + 0.40f;
+// Place the lamp base directly on the tabletop
+float lampHeight = tableTop - lamp.getBottom() * lampScale;
 glm::mat4 lampModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(-0.65f, lampHeight, -0.15f)
@@ -585,8 +738,16 @@ glUniformMatrix4fv(
 );
 
 chair.draw();
+} else {
+    // scene 2 models are drawn here
+}
+//req: draw the player in both scenes
+drawPlayer(player, modelLocation);
+//req: draw the four view buttons on top
+drawViewButtons();
             glfwSwapBuffers(window);
         }
+        destroyViewButtons();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         result = 1;
