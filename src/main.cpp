@@ -1,4 +1,4 @@
-#define GLFW_INCLUDE_GLCOREARB
+#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
 #include <glm/glm.hpp>
@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <string>
 #include "Model.h"
+#include "PlayerCamera.h"
 #include <cmath>
 #include <algorithm>
 
@@ -124,6 +125,14 @@ int main()
     }
 
     glfwMakeContextCurrent(window);
+
+    // load the opengl functions (needed on windows)
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+        std::cerr << "Failed to load OpenGL (glad)\n";
+        glfwTerminate();
+        return 1;
+    }
+
     glfwSwapInterval(1);
     glfwSetFramebufferSizeCallback(window, resizeWindow);
     glEnable(GL_DEPTH_TEST);
@@ -206,6 +215,18 @@ Model chest(
     chestFolder + "treasure_chest_1k.gltf",
     chestFolder + "textures/treasure_chest_diff_1k.jpg"
 );
+//req: load the player model
+std::string playerFolder =
+    std::string(PROJECT_ROOT) +
+    "/assets/models/player/";
+
+Model player(
+    playerFolder + "CesiumMan.gltf",
+    playerFolder + "CesiumMan_img0.jpg"
+);
+// mouse, keyboard and view buttons for the player camera
+setupPlayerCamera(window);
+initViewButtons();
         GLint modelLocation = glGetUniformLocation(program, "model");
         GLint viewLocation = glGetUniformLocation(program, "view");
         GLint projectionLocation =
@@ -272,23 +293,11 @@ float lidAngle = 0.0f;
 bool globeSpinning = false;
 bool eWasPressed = false;
 float globeAngle = 0.0f;
-// Player's starting position
-glm::vec3 playerPosition(3.0f, 1.8f, 3.5f);
-// Camera viewing direction
-glm::vec3 cameraFront = glm::normalize(
-    glm::vec3(0.0f, 0.0f, 0.0f) - playerPosition
-);
+// Player's position (moved by PlayerCamera.cpp)
+glm::vec3 playerPosition = g_playerPos;
 float lastFrameTime = static_cast<float>(glfwGetTime());
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
-            // Temporary test for arrow keys
-if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
-    std::cout << "LEFT arrow detected!" << std::endl;
-}
-
-if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
-    std::cout << "RIGHT arrow detected!" << std::endl;
-}
 bool hPressed = glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS;
 
 // Toggle once per press, rather than once per frame.
@@ -387,59 +396,9 @@ eWasPressed = ePressed;
 float currentTime = static_cast<float>(glfwGetTime());
 float deltaTime = currentTime - lastFrameTime;
 lastFrameTime = currentTime;
-// Camera rotation speed
-float rotationSpeed = 90.0f * deltaTime;
-
-// Turn camera left
-if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
-    cameraFront = glm::vec3(
-        glm::rotate(
-            glm::mat4(1.0f),
-            glm::radians(rotationSpeed),
-            glm::vec3(0.0f, 1.0f, 0.0f)
-        ) * glm::vec4(cameraFront, 0.0f)
-    );
-}
-
-// Turn camera right
-if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
-    cameraFront = glm::vec3(
-        glm::rotate(
-            glm::mat4(1.0f),
-            glm::radians(-rotationSpeed),
-            glm::vec3(0.0f, 1.0f, 0.0f)
-        ) * glm::vec4(cameraFront, 0.0f)
-    );
-}
-
-cameraFront = glm::normalize(cameraFront);
-// Player movement using WASD
-float moveSpeed = 2.0f * deltaTime;
-// Move in the direction the camera is facing
-glm::vec3 forward = cameraFront;
-forward.y = 0.0f;
-forward = glm::normalize(forward);
-
-// Direction to the player's right
-glm::vec3 right = glm::normalize(
-    glm::cross(forward, glm::vec3(0.0f, 1.0f, 0.0f))
-);
-
-if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS) {
-    playerPosition += forward * moveSpeed;
-}
-
-if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS) {
-    playerPosition -= forward * moveSpeed;
-}
-
-if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS) {
-    playerPosition -= right * moveSpeed;
-}
-
-if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS) {
-    playerPosition += right * moveSpeed;
-}
+//req: move and turn the player (frame-rate independent)
+processInput(window, deltaTime);
+playerPosition = g_playerPos;
 // Animate the globe after interaction
 if (globeSpinning) {
     globeAngle += 120.0f * deltaTime;
@@ -468,12 +427,8 @@ if (lidAngle < targetAngle) {
             if (width == 0 || height == 0) {
                 continue;
             }
-// Update the camera every frame
-view = glm::lookAt(
-    playerPosition,
-    playerPosition + cameraFront,
-    glm::vec3(0.0f, 1.0f, 0.0f)
-);
+//req: camera view for the current mode (first/third person, top, front, side, perspective)
+view = getViewMatrix(horrorMode, currentTime);
 glUniformMatrix4fv(
     viewLocation,
     1,
@@ -484,13 +439,8 @@ glUniformMatrix4fv(
             glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            glm::mat4 projection = glm::perspective(
-                glm::radians(45.0f),
-                static_cast<float>(width) /
-                    static_cast<float>(height),
-                0.1f,
-                100.0f
-            );
+            //req: perspective or orthographic projection for the current view
+            glm::mat4 projection = getProjectionMatrix(width, height);
 
             glUniformMatrix4fv(
                 projectionLocation, 1, GL_FALSE,
@@ -559,7 +509,10 @@ glUniform3fv(
 glUniform3fv(
     glGetUniformLocation(program, "spotDirection"),
     1, glm::value_ptr(spotDirection)
-);// Place the floor below the furniture
+);
+//req: switch scenes (scene 1 is drawn only when it is the current scene)
+if (g_currentScene == 1) {
+// Place the floor below the furniture
 glm::mat4 floorModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(0.0f, -0.65f, 0.0f)
@@ -785,8 +738,16 @@ glUniformMatrix4fv(
 );
 
 chair.draw();
+} else {
+    // scene 2 models are drawn here
+}
+//req: draw the player in both scenes
+drawPlayer(player, modelLocation);
+//req: draw the four view buttons on top
+drawViewButtons();
             glfwSwapBuffers(window);
         }
+        destroyViewButtons();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         result = 1;
