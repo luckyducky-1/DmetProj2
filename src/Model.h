@@ -1,12 +1,7 @@
 #pragma once
 
-// macOS provides the OpenGL 3.3+ functions directly.
-// Windows and Linux need GLEW to load them at runtime.
-#ifdef __APPLE__
-#define GLFW_INCLUDE_GLCOREARB
-#else
-#include <GL/glew.h>
-#endif
+// glad loads the OpenGL 3.3 functions (same loader on every platform).
+#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
 #include <string>
