@@ -1,0 +1,7 @@
+# Each surface uses its own picture, found next to this file.
+
+newmtl floor
+map_Kd bedroom_floor.jpg
+
+newmtl wallpaper
+map_Kd bedroom_wall.jpg
