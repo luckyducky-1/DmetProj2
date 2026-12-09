@@ -23,4 +23,8 @@ target_compile_definitions(DmetProj2 PRIVATE
 
 if(APPLE)
     target_compile_definitions(DmetProj2 PRIVATE GL_SILENCE_DEPRECATION)
+else()
+    # Windows and Linux need GLEW to load OpenGL 3.3+ functions.
+    find_package(GLEW REQUIRED)
+    target_link_libraries(DmetProj2 PRIVATE GLEW::GLEW)
 endif()

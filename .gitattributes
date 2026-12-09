@@ -1,0 +1,11 @@
+# Keep line endings identical on Windows, macOS and Linux.
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.exr binary
+*.glb binary
+*.bin binary
+*.fbx binary
