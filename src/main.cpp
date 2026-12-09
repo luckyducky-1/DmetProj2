@@ -12,6 +12,7 @@
 #include <string>
 #include "Model.h"
 #include "PlayerCamera.h"
+#include "Audio.h"
 #include <cmath>
 #include <algorithm>
 
@@ -226,6 +227,7 @@ Model player(
 );
 // mouse, keyboard and view buttons for the player camera
 setupPlayerCamera(window);
+        initAudio(); //req: start the sound system
 initViewButtons();
         GLint modelLocation = glGetUniformLocation(program, "model");
         GLint viewLocation = glGetUniformLocation(program, "view");
@@ -303,6 +305,8 @@ bool hPressed = glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS;
 // Toggle once per press, rather than once per frame.
 if (hPressed && !hWasPressed) {
     horrorMode = !horrorMode;
+    //req: horror sound effect (loops while horror mode is on, stops when it is off)
+    if (horrorMode) loopSound(SND_HORROR); else stopSound(SND_HORROR);
 
     glfwSetWindowTitle(
         window,
@@ -748,6 +752,7 @@ drawViewButtons();
             glfwSwapBuffers(window);
         }
         destroyViewButtons();
+        destroyAudio();
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         result = 1;
