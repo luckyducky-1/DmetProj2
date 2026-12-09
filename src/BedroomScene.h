@@ -45,6 +45,9 @@ public:
     void keepInside(glm::vec3& playerPosition) const;
 
     // Where the player appears when entering the room.
+    // True while an interaction close-up is playing.
+    bool isBusy() const { return interactions.isBusy(); }
+
     glm::vec3 startPosition() const;
 
     // Which way the player looks when entering the room.

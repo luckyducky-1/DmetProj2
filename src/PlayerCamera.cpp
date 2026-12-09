@@ -50,10 +50,10 @@ SceneInfo g_scenes[2] = {
       glm::vec3(0.0f, 0.5f, 0.0f), 4.0f,
       glm::vec3(2.5f, -0.65f, 2.5f), -135.0f },
 
-    // scene 2: update these numbers to match scene 2's room
-    { -0.65f, -3.5f, 3.5f, -3.5f, 3.5f,
+    // scene 2: the bedroom (8 x 8 m, same floor height as the study)
+    { -0.65f, -3.9f, 3.9f, -3.9f, 3.9f,
       glm::vec3(0.0f, 0.5f, 0.0f), 4.0f,
-      glm::vec3(0.0f, -0.65f, 2.5f), -90.0f },
+      glm::vec3(0.0f, -0.65f, 3.2f), -90.0f },
 };
 
 // ---------------- state ----------------
@@ -304,6 +304,16 @@ void processInput(GLFWwindow* window, float deltaTime)
 }
 
 // ---------------- camera matrices ----------------
+
+glm::vec3 getEyePosition()
+{
+    return g_playerPos + glm::vec3(0.0f, PLAYER_EYE_HEIGHT, 0.0f);
+}
+
+glm::vec3 getLookDirection()
+{
+    return getLookFront(g_playerYaw, g_pitch);
+}
 
 glm::mat4 getViewMatrix(bool horrorMode, float time)
 {
