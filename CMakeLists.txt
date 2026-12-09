@@ -29,11 +29,3 @@ target_link_libraries(DmetProj2 PRIVATE
 target_compile_definitions(DmetProj2 PRIVATE
     PROJECT_ROOT="${CMAKE_CURRENT_SOURCE_DIR}"
 )
-
-if(APPLE)
-    target_compile_definitions(DmetProj2 PRIVATE GL_SILENCE_DEPRECATION)
-else()
-    # Windows and Linux need GLEW to load OpenGL 3.3+ functions.
-    find_package(GLEW REQUIRED)
-    target_link_libraries(DmetProj2 PRIVATE GLEW::GLEW)
-endif()

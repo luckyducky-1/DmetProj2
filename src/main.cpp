@@ -1,10 +1,5 @@
-// macOS provides the OpenGL 3.3+ functions directly.
-// Windows and Linux need GLEW to load them at runtime.
-#ifdef __APPLE__
-#define GLFW_INCLUDE_GLCOREARB
-#else
-#include <GL/glew.h>
-#endif
+// glad loads the OpenGL 3.3 functions (same loader on every platform).
+#include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
 #include <glm/glm.hpp>
@@ -136,16 +131,13 @@ int main()
 
     glfwMakeContextCurrent(window);
 
-#ifndef __APPLE__
     // Load the OpenGL functions (must happen after the context exists).
-    glewExperimental = GL_TRUE;
-    if (glewInit() != GLEW_OK) {
-        std::cerr << "Failed to initialise GLEW\n";
+    if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
+        std::cerr << "Failed to initialise glad\n";
         glfwDestroyWindow(window);
         glfwTerminate();
         return 1;
     }
-#endif
     glfwSwapInterval(1);
     glfwSetFramebufferSizeCallback(window, resizeWindow);
     glEnable(GL_DEPTH_TEST);
