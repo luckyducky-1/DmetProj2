@@ -18,6 +18,10 @@ uniform vec3 spotPosition;
 uniform vec3 spotDirection;
 uniform vec3 spotColor;
 
+// Extra light an object gives off by itself (used for the glowing
+// lantern). Stays black for everything else.
+uniform vec3 glowColor;
+
 vec3 diffuseLight(vec3 normal, vec3 toLight, vec3 color)
 {
     float brightness = max(dot(normal, toLight), 0.0);
@@ -73,5 +77,5 @@ void main()
         spotColor
     ) * cone * spotFalloff;
 
-    fragmentColor = vec4(surface.rgb * lighting, surface.a);
+    fragmentColor = vec4(surface.rgb * (lighting + glowColor), surface.a);
 }

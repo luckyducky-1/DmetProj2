@@ -10,7 +10,12 @@ find_package(glfw3 CONFIG REQUIRED)
 find_package(glm CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 
-add_executable(DmetProj2 src/main.cpp src/Model.cpp)
+add_executable(DmetProj2
+    src/main.cpp
+    src/Model.cpp
+    src/Interaction.cpp
+    src/BedroomScene.cpp
+)
 target_include_directories(DmetProj2 PRIVATE external)
 
 target_link_libraries(DmetProj2 PRIVATE

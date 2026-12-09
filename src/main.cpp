@@ -17,7 +17,10 @@
 #include <stdexcept>
 #include <string>
 #include "Model.h"
+#include "BedroomScene.h"
+#include "Animation.h"
 #include <cmath>
+#include <memory>
 #include <algorithm>
 
 void resizeWindow(GLFWwindow*, int width, int height)
@@ -296,6 +299,27 @@ glm::vec3 cameraFront = glm::normalize(
     glm::vec3(0.0f, 0.0f, 0.0f) - playerPosition
 );
 float lastFrameTime = static_cast<float>(glfwGetTime());
+
+// ---- Scene 2 and horror objects (Naaz) ----
+// Load the bedroom. If its models haven't been downloaded yet we
+// just keep the study running instead of closing the program.
+std::unique_ptr<BedroomScene> bedroom;
+try {
+    bedroom = std::make_unique<BedroomScene>();
+} catch (const std::exception& error) {
+    std::cerr << "Bedroom not loaded: " << error.what() << '\n';
+}
+
+int currentScene = 1;
+bool tabWasPressed = false;
+
+// 0 = horror off, 1 = fully on. Fades so objects don't jump.
+float horrorFade = 0.0f;
+
+GLint glowLocation = glGetUniformLocation(program, "glowColor");
+GLint pointPositionLocation = glGetUniformLocation(program, "pointPosition");
+glUniform3f(glowLocation, 0.0f, 0.0f, 0.0f);
+
         while (!glfwWindowShouldClose(window)) {
             glfwPollEvents();
             // Temporary test for arrow keys
@@ -576,7 +600,51 @@ glUniform3fv(
 glUniform3fv(
     glGetUniformLocation(program, "spotDirection"),
     1, glm::value_ptr(spotDirection)
-);// Place the floor below the furniture
+);
+
+// ---- Scene 2 and horror objects (Naaz) ----
+horrorFade = fadeHorror(horrorFade, horrorMode, deltaTime);
+
+// TEMPORARY: Tab swaps between the study and the bedroom so the
+// bedroom can be tested. Jana's scene switching will replace this.
+bool tabPressed = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
+
+if (tabPressed && !tabWasPressed && bedroom) {
+    currentScene = (currentScene == 1) ? 2 : 1;
+
+    if (currentScene == 2) {
+        playerPosition = bedroom->startPosition();
+        glUniform3fv(pointPositionLocation, 1,
+                     glm::value_ptr(bedroom->lampPosition()));
+    } else {
+        // Back to the study's starting spot and its lamp.
+        playerPosition = glm::vec3(3.0f, 1.8f, 3.5f);
+        glUniform3f(pointPositionLocation, -0.65f, 0.9f, -0.1f);
+    }
+
+    if (currentScene == 2) {
+        cameraFront = bedroom->startDirection();
+    } else {
+        // The study's original view: looking at the middle of the room.
+        cameraFront = glm::normalize(glm::vec3(0.0f) - playerPosition);
+    }
+}
+tabWasPressed = tabPressed;
+
+if (currentScene == 2) {
+    bedroom->update(window, deltaTime, playerPosition, cameraFront);
+    bedroom->keepInside(playerPosition);
+
+    view = bedroom->view(playerPosition, playerPosition + cameraFront);
+    glUniformMatrix4fv(viewLocation, 1, GL_FALSE, glm::value_ptr(view));
+
+    bedroom->draw(modelLocation, glowLocation, time, horrorFade);
+
+    glfwSwapBuffers(window);
+    continue;  // the study below is not drawn
+}
+
+// Place the floor below the furniture
 glm::mat4 floorModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(0.0f, -0.65f, 0.0f)
@@ -622,6 +690,12 @@ shelf.draw();
 glm::mat4 clockModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(-0.3f, 0.35f, -3.5f)
+);
+
+// Horror: the clock rocks on its base as if about to topple (Naaz)
+clockModel = rotateAround(
+    clockModel, glm::vec3(0.0f, clock.getBottom(), 0.0f),
+    horrorFade * 3.0f * std::sin(time * 1.7f), glm::vec3(0, 0, 1)
 );
 
 glUniformMatrix4fv(
@@ -677,6 +751,13 @@ glm::mat4 paintingModel = glm::translate(
 paintingModel = glm::scale(
     paintingModel,
     glm::vec3(0.6f)
+);
+
+// Horror: the painting swings on its nail (Naaz)
+// Models are centred, so the top edge is at -getBottom().
+paintingModel = rotateAround(
+    paintingModel, glm::vec3(0.0f, -painting.getBottom(), 0.0f),
+    horrorFade * 12.0f * std::sin(time * 1.1f), glm::vec3(0, 0, 1)
 );
 
 glUniformMatrix4fv(
@@ -760,6 +841,12 @@ chairModel = glm::rotate(
 chairModel = glm::scale(
     chairModel,
     glm::vec3(chairScale)
+);
+
+// Horror: the chair slowly drags itself away from the desk (Naaz)
+chairModel = slide(
+    chairModel,
+    glm::vec3(0.0f, 0.0f, horrorFade * 0.5f * (0.5f + 0.5f * std::sin(time * 0.6f)))
 );
 
 // Draw the chest without moving its base
