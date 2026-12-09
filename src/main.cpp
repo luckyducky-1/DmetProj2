@@ -317,8 +317,6 @@ try {
     std::cerr << "Bedroom not loaded: " << error.what() << '\n';
 }
 
-int currentScene = 1;
-bool tabWasPressed = false;
 
 // 0 = horror off, 1 = fully on. Fades so objects don't jump.
 float horrorFade = 0.0f;
@@ -347,7 +345,7 @@ if (hPressed && !hWasPressed) {
 
 hWasPressed = hPressed;
 // Press O to open or close the chest when nearby
-bool oPressed = glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS;
+bool oPressed = glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS && g_currentScene == 1;
 
 // Chest position in the room
 glm::vec3 chestPosition(1.4f, 0.0f, -3.1f);
@@ -392,7 +390,7 @@ if (oPressed && !oWasPressed) {
 }
 oWasPressed = oPressed;
 // Detect a single press of E
-bool ePressed = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS;
+bool ePressed = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS && g_currentScene == 1;
 
 // Globe interaction position and range
 glm::vec3 globePosition(-1.8f, -0.05f, 0.3f);
@@ -547,48 +545,23 @@ glUniform3fv(
 // ---- Scene 2 and horror objects (Naaz) ----
 horrorFade = fadeHorror(horrorFade, horrorMode, deltaTime);
 
-// TEMPORARY: Tab swaps between the study and the bedroom so the
-// bedroom can be tested. Jana's scene switching will replace this.
-bool tabPressed = glfwGetKey(window, GLFW_KEY_TAB) == GLFW_PRESS;
+//req: scene 2 uses the same player, boundaries and cameras as scene 1
+// the lamp (point light) follows the scene
+if (g_currentScene == 2 && bedroom) {
+    glUniform3fv(pointPositionLocation, 1,
+                 glm::value_ptr(bedroom->lampPosition()));
 
-if (tabPressed && !tabWasPressed && bedroom) {
-    currentScene = (currentScene == 1) ? 2 : 1;
-
-    if (currentScene == 2) {
-        playerPosition = bedroom->startPosition();
-        glUniform3fv(pointPositionLocation, 1,
-                     glm::value_ptr(bedroom->lampPosition()));
-    } else {
-        // Back to the study's starting spot and its lamp.
-        playerPosition = glm::vec3(3.0f, 1.8f, 3.5f);
-        glUniform3f(pointPositionLocation, -0.65f, 0.9f, -0.1f);
-    }
-
-    if (currentScene == 2) {
-        cameraFront = bedroom->startDirection();
-    } else {
-        // The study's original view: looking at the middle of the room.
-        cameraFront = glm::normalize(glm::vec3(0.0f) - playerPosition);
-    }
-
-    // playerPosition is copied from g_playerPos every frame (PlayerCamera.cpp),
-    // so store the new spawn point there too.
-    g_playerPos = playerPosition;
-}
-tabWasPressed = tabPressed;
-
-if (currentScene == 2) {
-    bedroom->update(window, deltaTime, playerPosition, cameraFront);
-    bedroom->keepInside(playerPosition);
+    // Naaz's interactions (E): the camera glides to the object, then back
+    bedroom->update(window, deltaTime, playerPosition, getLookDirection());
     g_playerPos = playerPosition;
 
-    view = bedroom->view(playerPosition, playerPosition + cameraFront);
-    glUniformMatrix4fv(viewLocation, 1, GL_FALSE, glm::value_ptr(view));
-
-    bedroom->draw(modelLocation, glowLocation, time, horrorFade);
-
-    glfwSwapBuffers(window);
-    continue;  // the study below is not drawn
+    if (bedroom->isBusy()) {
+        glm::vec3 eye = getEyePosition();
+        view = bedroom->view(eye, eye + getLookDirection());
+        glUniformMatrix4fv(viewLocation, 1, GL_FALSE, glm::value_ptr(view));
+    }
+} else {
+    glUniform3f(pointPositionLocation, -0.65f, 0.9f, -0.1f);
 }
 
 //req: switch scenes (scene 1 is drawn only when it is the current scene)
@@ -838,8 +811,9 @@ glUniformMatrix4fv(
 );
 
 chair.draw();
-} else {
-    // scene 2 models are drawn here
+} else if (bedroom) {
+    //req: draw scene 2 (the bedroom)
+    bedroom->draw(modelLocation, glowLocation, time, horrorFade);
 }
 //req: draw the player in both scenes
 drawPlayer(player, modelLocation);

@@ -25,6 +25,10 @@ extern ViewMode  g_viewMode;
 // player + camera (PlayerCamera.cpp)
 void      setupPlayerCamera(GLFWwindow* window);
 void      processInput(GLFWwindow* window, float deltaTime);
+// where the player looks from and in which direction (used for object interactions)
+glm::vec3 getEyePosition();
+glm::vec3 getLookDirection();
+
 glm::mat4 getViewMatrix(bool horrorMode, float time);
 glm::mat4 getProjectionMatrix(int width, int height);
 void      drawPlayer(const Model& player, GLint locModel);
