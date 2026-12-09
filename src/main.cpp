@@ -305,7 +305,7 @@ bool hPressed = glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS;
 // Toggle once per press, rather than once per frame.
 if (hPressed && !hWasPressed) {
     horrorMode = !horrorMode;
-    //req: horror sound plays while horror mode is on, stops when it is off
+    //req: horror sound effect (loops while horror mode is on, stops when it is off)
     if (horrorMode) loopSound(SND_HORROR); else stopSound(SND_HORROR);
 
     glfwSetWindowTitle(

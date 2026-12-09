@@ -64,7 +64,7 @@ void playSound(SoundId id)
     ma_sound_start(&s);
 }
 
-//req: horror sound keeps looping until the horror effect is turned off
+//req: horror sound effect loop (runs until horror is toggled off)
 void loopSound(SoundId id)
 {
     if (!g_audioReady || !g_loaded[id]) return;

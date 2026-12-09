@@ -138,7 +138,7 @@ void setViewMode(ViewMode mode)
     g_orthoHalfHeight = START_ORTHO_HALF_HEIGHT;
     g_mouseLookActive = false;
 
-    playSound(SND_VIEW); //req: sound when the camera view changes
+    playSound(SND_VIEW); //req: camera view sound effect
     const char* names[] = { "normal", "top", "front", "side", "perspective" };
     std::cout << "View: " << names[mode] << std::endl;
 }
@@ -153,7 +153,7 @@ void switchScene()
     g_playerYaw = scene.spawnYaw;
     g_pitch     = START_PITCH;
     returnToNormalView();
-    playSound(SND_SCENE); //req: sound when switching scenes
+    playSound(SND_SCENE); //req: scene switch sound effect
 
     std::cout << "Scene " << g_currentScene << std::endl;
 }
@@ -289,13 +289,13 @@ void processInput(GLFWwindow* window, float deltaTime)
     bool moving = glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS
                || glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS;
 
-    //req: footstep sound while the player walks
+    //req: footstep sound effect (player movement)
     if (moving && stepTimer <= 0.0f) {
         playSound(SND_STEP);
         stepTimer = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) ? 0.25f : 0.5f;
     }
 
-    //req: bump sound when the player hits a boundary
+    //req: boundary hit sound effect (bump)
     bool hitWall = std::abs(wanted.x - g_playerPos.x) > 0.0001f || std::abs(wanted.z - g_playerPos.z) > 0.0001f;
     if (hitWall && bumpTimer <= 0.0f) {
         playSound(SND_BUMP);
