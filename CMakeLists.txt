@@ -11,7 +11,7 @@ find_package(glm CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 
 add_executable(DmetProj2 src/main.cpp src/Model.cpp
-    src/PlayerCamera.cpp src/ViewButtons.cpp external/glad/glad.c)
+    src/PlayerCamera.cpp src/ViewButtons.cpp src/Audio.cpp external/glad/glad.c)
 target_include_directories(DmetProj2 PRIVATE external)
 
 target_link_libraries(DmetProj2 PRIVATE
