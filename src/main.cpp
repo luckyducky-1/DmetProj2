@@ -222,11 +222,11 @@ Model chest(
 // load the player model
 std::string playerFolder =
     std::string(PROJECT_ROOT) +
-    "/assets/models/player/";
+    "/assets/models/lucia/";
 
 Model player(
-    playerFolder + "CesiumMan.gltf",
-    playerFolder + "CesiumMan_img0.jpg"
+    playerFolder + "Lucia_gta6.obj",
+    playerFolder + "Lucia-textures/textures/Torso-C.jpg"
 );
 // mouse, keyboard and view buttons for the player camera
 setupPlayerCamera(window);

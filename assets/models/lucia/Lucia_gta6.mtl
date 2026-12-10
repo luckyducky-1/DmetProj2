@@ -1,0 +1,309 @@
+# Blender 5.3.0 MTL File: 'Lucia_gta6.blend'
+# www.blender.org
+
+newmtl 22_+Bandana.Bandana_0.2_10_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Lucia-textures/textures/SG_HD_bandana_df1.jpg
+map_Bump -bm 1.000000 Lucia-textures/textures/SG_HD_bandana_n.jpg
+
+newmtl 22_+ShoeLeft.ShoeLeft_0.2_30_10.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Lucia-textures/textures/HighTopsBlack_defaultMat_BaseColor.png
+map_Bump -bm 1.000000 Lucia-textures/textures/HighTopsRed_defaultMat_N.png
+
+newmtl 22_+Shorts.02_0.2_20_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Lucia-textures/textures/SU Jeans Base Color 07.jpg
+map_Bump -bm 1.000000 Lucia-textures/textures/SU Jeans Normal.jpg
+
+newmtl 22_+Tanktop.01_0.2_10_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Lucia-textures/textures/OOTCloth_02.png
+map_Bump -bm 1.000000 Lucia-textures/textures/G8MW_Camisole_Normals3.png
+
+newmtl 24_+Earrings.01_0.1_16_16.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Lucia-textures/textures/C_BG_CAS_Suit02_ACC_01_Base_C.png
+map_Bump -bm 1.000000 Lucia-textures/textures/C_BG_CAS_Suit02_ACC_01_Base_N.png
+
+newmtl 25_+Bra.01_0.2_0_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Lucia-textures/textures/p3dPBNGUnderWBraTX5.png
+map_Bump -bm 1.000000 Lucia-textures/textures/p3dPBNGUnderWBraTX_n.jpg
+
+newmtl 25_+Bra.02_0.2_0_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_Kd Lucia-textures/textures/p3dPBNGUnderWBraTX5.png
+map_d Lucia-textures/textures/p3dPBNGUnderWBraTX5AO.png
+map_Bump -bm 1.000000 Lucia-textures/textures/p3dPBNGUnderWBraTX_n.jpg
+
+newmtl 25_-Panties.02_0.2_0_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_Kd Lucia-textures/textures/p3dPBNGUnderWPantyTX5.png
+map_d Lucia-textures/textures/p3dPBNGUnderWPantyTX5AO.png
+map_Bump -bm 1.000000 Lucia-textures/textures/p3dPBNGUnderWPantyTX_n.jpg
+
+newmtl 26_+Shorts.05_0.4_0_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+map_Kd Lucia-textures/textures/bel_texture.jpg
+map_Bump -bm 1.000000 Lucia-textures/textures/bel_n.jpg
+
+newmtl 27_Hair02_0.1_1_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_Kd Lucia-textures/textures/C_BG_DEF_Default_Hair_01_Clip_C.png
+map_d Lucia-textures/textures/C_BG_DEF_Default_Hair_01_Clip_CAO.png
+map_Bump -bm 1.000000 Lucia-textures/textures/C_BG_DEF_Default_Hair_01_Clip_N.png
+
+newmtl 7_Eyelashes_1_0_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_Kd Lucia-textures/textures/G8_1FEyelashesO.png
+map_d Lucia-textures/textures/G8_1FEyelashesOAO.png
+
+newmtl 7_HairBase_1_0_0.001-1
+Ns 250.000000
+Ka 1.000000 1.000000 1.000000
+Ks 0.203148 0.203148 0.203148
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+illum 2
+map_Kd Lucia-textures/textures/SW_Toulouse_06B.png
+map_d Lucia-textures/textures/SW_Toulouse_06BAO.png
+
+newmtl Anus-2
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.600000 0.400000 0.250000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Arms-3
+map_Kd Lucia-textures/textures/Arms-C.jpg
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.600000 0.400000 0.250000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Cornea-3
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.100000
+illum 9
+
+newmtl EyeMoisture-4
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.100000
+illum 9
+
+newmtl EyeMoisture-5
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 1.000000 1.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 0.000000
+illum 9
+
+newmtl Eyelashes-1
+Ns 740.906921
+Ka 1.000000 1.000000 1.000000
+Kd 0.000000 0.000000 0.000000
+Ks 0.113341 0.113341 0.113341
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 0.000000
+illum 9
+
+newmtl Face-3
+map_Kd Lucia-textures/textures/Face-C.jpg
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.600000 0.400000 0.250000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Fingernails-3
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 0.000000 0.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Genitalia-1
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.600000 0.400000 0.250000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Irises-3
+map_Kd Lucia-textures/textures/Eye-1.png
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.980000 0.980000 0.980000
+Ks 0.078125 0.078125 0.078125
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl Legs-3
+map_Kd Lucia-textures/textures/Legs-C.jpg
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.600000 0.400000 0.250000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Lips-3
+map_Kd Lucia-textures/textures/Face-C.jpg
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 0.000000 0.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Pupils-3
+Ns 1000.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.980000 0.980000 0.980000
+Ks 0.000000 0.000000 0.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 1
+
+newmtl Sclera-3
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.980000 0.980000 0.980000
+Ks 0.078125 0.078125 0.078125
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl Teeth-3
+map_Kd Lucia-textures/textures/G8FBaseMouthMapD_1005.jpg
+Ns 722.500000
+Ka 1.000000 1.000000 1.000000
+Kd 0.890000 0.890000 0.890000
+Ks 0.936709 0.936709 0.936709
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 2
+
+newmtl Toenails-3
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 1.000000 0.000000 0.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2
+
+newmtl Torso-3
+map_Kd Lucia-textures/textures/Torso-C.jpg
+Ns 360.000000
+Ka 1.000000 1.000000 1.000000
+Kd 0.600000 0.400000 0.250000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.000000
+d 1.000000
+illum 2

@@ -249,6 +249,7 @@ void keyCallback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, 
 
     // return to normal navigation
     case GLFW_KEY_R:
+        g_thirdPerson = false;
         returnToNormalView();
         break;
     }
