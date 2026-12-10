@@ -524,11 +524,14 @@ if (g_currentScene == 2 && bedroom) {
                  glm::value_ptr(bedroom->lampPosition()));
 
     // interactions (e), camera glides to the object and back
-    bedroom->update(window, deltaTime, playerPosition, getLookDirection());
+    // e does nothing in the top, front and side views
+    if (g_viewMode == VIEW_NORMAL || bedroom->isBusy()) {
+        bedroom->update(window, deltaTime, playerPosition, getLookDirection());
+    }
     firstPersonWhileBusy(bedroom->isBusy());
     g_playerPos = playerPosition;
 
-    if (bedroom->isBusy()) {
+    if (bedroom->isBusy() && g_viewMode == VIEW_NORMAL) {
         glm::vec3 eye = getEyePosition();
         view = bedroom->view(eye, eye + getLookDirection());
         glUniformMatrix4fv(viewLocation, 1, GL_FALSE, glm::value_ptr(view));
@@ -537,11 +540,14 @@ if (g_currentScene == 2 && bedroom) {
     glUniform3f(pointPositionLocation, -0.65f, 0.9f, -0.1f);
 
     // study interactions (e or o), camera glides to the object and back
-    studyInteractions.update(window, deltaTime, playerPosition, getLookDirection());
+    // e does nothing in the top, front and side views
+    if (g_viewMode == VIEW_NORMAL || studyInteractions.isBusy()) {
+        studyInteractions.update(window, deltaTime, playerPosition, getLookDirection());
+    }
     firstPersonWhileBusy(studyInteractions.isBusy());
     g_playerPos = playerPosition;
 
-    if (studyInteractions.isBusy()) {
+    if (studyInteractions.isBusy() && g_viewMode == VIEW_NORMAL) {
         glm::vec3 eye = getEyePosition();
         view = studyInteractions.view(eye, eye + getLookDirection());
         glUniformMatrix4fv(viewLocation, 1, GL_FALSE, glm::value_ptr(view));
