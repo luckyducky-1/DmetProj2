@@ -179,7 +179,9 @@ void drawViewButtons()
     glBindVertexArray(g_buttonVao);
 
     for (const ViewButton& b : g_buttons) {
-        bool active = (g_viewMode == b.mode);
+        // perspective is lit while in third person
+        bool active = (b.mode == VIEW_PERSPECTIVE) ? (g_thirdPerson && g_viewMode == VIEW_NORMAL)
+                                                   : (g_viewMode == b.mode);
         bool hover  = isMouseOver(b, mouseX, mouseY);
 
         glm::vec3 border = active ? glm::vec3(0.95f, 0.25f, 0.20f) : glm::vec3(0.55f);

@@ -22,7 +22,7 @@ extern int       g_currentScene;  // 1 or 2
 extern bool      g_thirdPerson;   // false = first person, true = third person
 extern ViewMode  g_viewMode;
 
-// player + camera (PlayerCamera.cpp)
+// player + camera (playercamera.cpp)
 void      setupPlayerCamera(GLFWwindow* window);
 void      processInput(GLFWwindow* window, float deltaTime);
 // where the player looks from and in which direction (used for object interactions)
@@ -34,7 +34,7 @@ glm::mat4 getProjectionMatrix(int width, int height);
 void      drawPlayer(const Model& player, GLint locModel);
 void      setViewMode(ViewMode mode);
 
-// view buttons (ViewButtons.cpp)
+// view buttons (viewbuttons.cpp)
 void initViewButtons();
 void drawViewButtons();
 bool clickViewButton(double mouseX, double mouseY);

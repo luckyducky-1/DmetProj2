@@ -130,7 +130,7 @@ int main()
 
     glfwMakeContextCurrent(window);
 
-    // load OpenGL functions after the context exists
+    // load opengl functions after the context exists
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         std::cerr << "Failed to initialise glad\n";
         glfwDestroyWindow(window);
@@ -288,25 +288,59 @@ glm::mat4 view = glm::lookAt(
         );
         bool horrorMode = false;
 bool hWasPressed = false;
+bool lWasPressed = false;   // l changes the lamp colour
+int lampColorMode = 0;
+std::string lastTitle;
 
-// Chest opening animation
-bool chestOpen = false;
-bool oWasPressed = false;
+//req: study interactions use the shared interaction system
+InteractionSystem studyInteractions;
 
-float lidAngle = 0.0f;
-// Globe interaction
-bool globeSpinning = false;
-bool eWasPressed = false;
-float globeAngle = 0.0f;
-// player position (set in PlayerCamera.cpp)
+Interactable globeObject;
+globeObject.name = "Globe";
+globeObject.position = glm::vec3(-1.8f, 0.3f, 0.3f);
+globeObject.range = 3.5f;
+globeObject.maxAngle = 40.0f;
+globeObject.cameraSpot = glm::vec3(-0.6f, 0.7f, 1.7f);
+globeObject.reaction = Reaction::Spin;
+int globeId = studyInteractions.add(globeObject);
+
+Interactable chestObject;
+chestObject.name = "Chest";
+chestObject.position = glm::vec3(1.4f, -0.35f, -3.1f);
+chestObject.range = 3.0f;
+chestObject.maxAngle = 40.0f;
+chestObject.cameraSpot = glm::vec3(1.4f, 0.45f, -1.7f);
+chestObject.reaction = Reaction::Open;
+int chestId = studyInteractions.add(chestObject);
+
+Interactable clockObject;
+clockObject.name = "Clock";
+clockObject.position = glm::vec3(-0.3f, 0.5f, -3.5f);
+clockObject.range = 3.5f;
+clockObject.maxAngle = 35.0f;
+clockObject.cameraSpot = glm::vec3(-0.3f, 0.7f, -1.7f);
+clockObject.reaction = Reaction::Rock;
+int clockId = studyInteractions.add(clockObject);
+
+Interactable lampObject;
+lampObject.name = "Lamp";
+lampObject.position = glm::vec3(-0.65f, 0.2f, -0.15f);
+lampObject.range = 3.0f;
+lampObject.maxAngle = 40.0f;
+lampObject.cameraSpot = glm::vec3(-1.2f, 0.6f, 1.0f);
+lampObject.reaction = Reaction::Glow;
+lampObject.glowColor = glm::vec3(1.4f, 0.75f, 0.25f);
+int lampId = studyInteractions.add(lampObject);
+
+// player position (set in playercamera.cpp)
 glm::vec3 playerPosition = g_playerPos;
-// camera look direction (bedroom scene, Naaz)
+// camera look direction (bedroom scene, naaz)
 glm::vec3 cameraFront = glm::normalize(
     glm::vec3(0.0f, 0.0f, 0.0f) - playerPosition
 );
 float lastFrameTime = static_cast<float>(glfwGetTime());
 
-// scene 2 and horror objects (Naaz)
+// scene 2 and horror objects (naaz)
 // load the bedroom, keep running the study if models are missing
 std::unique_ptr<BedroomScene> bedroom;
 try {
@@ -332,120 +366,32 @@ if (hPressed && !hWasPressed) {
     horrorMode = !horrorMode;
     //req: horror sound loop while horror mode is on
     if (horrorMode) loopSound(SND_HORROR); else stopSound(SND_HORROR);
-
-    glfwSetWindowTitle(
-        window,
-        horrorMode
-            ? "Haunted House - Horror ON"
-            : "Haunted House - Study"
-    );
 }
 
 hWasPressed = hPressed;
-// O opens or closes the chest when nearby
-bool oPressed = glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS && g_currentScene == 1;
 
-// chest position
-glm::vec3 chestPosition(1.4f, 0.0f, -3.1f);
-
-// max interaction distance
-float chestInteractionRange = 4.0f;
-
-// horizontal distance to the chest
-float distanceToChest = glm::length(
-    glm::vec2(
-        playerPosition.x - chestPosition.x,
-        playerPosition.z - chestPosition.z
-    )
-);
-// debug: show distance when O is pressed
-if (oPressed && !oWasPressed) {
-    std::cout << "Distance to chest: "
-              << distanceToChest << std::endl;
+//req: window title shows the current scene and horror state
+std::string title = std::string("Haunted House - ")
+                  + (g_currentScene == 1 ? "Study" : "Bedroom")
+                  + (horrorMode ? " - Horror ON" : "");
+if (title != lastTitle) {
+    glfwSetWindowTitle(window, title.c_str());
+    lastTitle = title;
 }
-// debug chest interaction
-if (oPressed && !oWasPressed) {
-    std::cout << "Player X: " << playerPosition.x
-              << " Z: " << playerPosition.z
-              << " | Chest X: " << chestPosition.x
-              << " Z: " << chestPosition.z
-              << " | Distance: " << distanceToChest
-              << " | Range: " << chestInteractionRange
-              << std::endl;
+
+//req: l changes the lamp light colour
+bool lPressed = glfwGetKey(window, GLFW_KEY_L) == GLFW_PRESS;
+if (lPressed && !lWasPressed) {
+    lampColorMode = (lampColorMode + 1) % 3;
 }
-// open or close only when close enough
-if (oPressed && !oWasPressed) {
-
-    std::cout << "Distance to chest: "
-              << distanceToChest << std::endl;
-
-    if (distanceToChest <= chestInteractionRange) {
-        chestOpen = !chestOpen;
-        std::cout << "Chest toggled!" << std::endl;
-    } else {
-        std::cout << "Too far from chest!" << std::endl;
-    }
-}
-oWasPressed = oPressed;
-// single press of E
-bool ePressed = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS && g_currentScene == 1;
-
-// globe position and range
-glm::vec3 globePosition(-1.8f, -0.05f, 0.3f);
-float globeInteractionRange = 3.5f;
-
-// player's actual position
-glm::vec3 cameraPosition = playerPosition;
-
-// horizontal distance to the globe
-float distanceToGlobe = glm::length(
-    glm::vec2(
-        cameraPosition.x - globePosition.x,
-        cameraPosition.z - globePosition.z
-    )
-);
-
-// rotate globe only when the player is nearby
-if (ePressed && !eWasPressed && !globeSpinning) {
-
-    std::cout << "Distance to globe: "
-              << distanceToGlobe << std::endl;
-
-    if (distanceToGlobe <= globeInteractionRange) {
-        globeSpinning = true;
-        globeAngle = 0.0f;
-
-        std::cout << "Globe rotating!" << std::endl;
-    } else {
-        std::cout << "Too far from globe!" << std::endl;
-    }
-}
-eWasPressed = ePressed;
-// move the lid toward its target angle
+lWasPressed = lPressed;
+// frame time
 float currentTime = static_cast<float>(glfwGetTime());
 float deltaTime = currentTime - lastFrameTime;
 lastFrameTime = currentTime;
 //req: move and turn the player (frame-rate independent)
 processInput(window, deltaTime);
 playerPosition = g_playerPos;
-// animate the globe after interaction
-if (globeSpinning) {
-    globeAngle += 120.0f * deltaTime;
-
-    // one full rotation then reset
-    if (globeAngle >= 360.0f) {
-        globeAngle = 0.0f;
-        globeSpinning = false;
-    }
-}
-float targetAngle = chestOpen ? -75.0f : 0.0f;
-float animationSpeed = 60.0f;
-
-if (lidAngle < targetAngle) {
-    lidAngle = std::min(lidAngle + animationSpeed * deltaTime, targetAngle);
-} else if (lidAngle > targetAngle) {
-    lidAngle = std::max(lidAngle - animationSpeed * deltaTime, targetAngle);
-}
             if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
                 glfwSetWindowShouldClose(window, GLFW_TRUE);
             }
@@ -489,11 +435,26 @@ float spotStrength = (!inspecting || spotOnly) ? 1.0f : 0.0f;
 float time = static_cast<float>(glfwGetTime());
 
 glm::vec3 moonColor(0.25f, 0.32f, 0.50f);
-glm::vec3 pointColor(1.20f, 0.65f, 0.25f);
+// lamp colour presets: warm, cool, green
+const glm::vec3 lampColors[3] = {
+    glm::vec3(1.20f, 0.65f, 0.25f),
+    glm::vec3(0.35f, 0.60f, 1.20f),
+    glm::vec3(0.40f, 1.10f, 0.50f)
+};
+glm::vec3 pointColor = lampColors[lampColorMode];
+
+//req: lamp brightness pulses slowly without any key
+pointColor *= 0.9f + 0.1f * std::sin(time * 1.5f);
 glm::vec3 spotColor(0.90f, 0.95f, 1.10f);
 
 glm::vec3 spotPosition(1.5f, 2.5f, 2.0f);
 glm::vec3 spotTarget(0.0f);
+
+//req: bedroom spotlight shines on the bed
+if (g_currentScene == 2) {
+    spotPosition = glm::vec3(0.0f, 2.6f, 0.5f);
+    spotTarget = glm::vec3(0.0f, -0.4f, -2.8f);
+}
 
 if (horrorMode) {
     moonColor *= 0.25f;
@@ -508,8 +469,8 @@ if (horrorMode) {
     spotColor *= 0.45f;
 
     spotPosition.x += 0.5f * std::sin(time * 0.7f);
-    spotTarget.x = 0.7f * std::sin(time * 0.9f);
-    spotTarget.z = 0.4f * std::cos(time * 0.6f);
+    spotTarget.x += 0.7f * std::sin(time * 0.9f);
+    spotTarget.z += 0.4f * std::cos(time * 0.6f);
 }
 
 moonColor *= moonStrength;
@@ -540,7 +501,7 @@ glUniform3fv(
     1, glm::value_ptr(spotDirection)
 );
 
-// scene 2 and horror objects (Naaz)
+// scene 2 and horror objects (naaz)
 horrorFade = fadeHorror(horrorFade, horrorMode, deltaTime);
 
 //req: scene 2 uses the same player, boundaries and cameras as scene 1
@@ -549,7 +510,7 @@ if (g_currentScene == 2 && bedroom) {
     glUniform3fv(pointPositionLocation, 1,
                  glm::value_ptr(bedroom->lampPosition()));
 
-    // Naaz's interactions (E), camera glides to the object and back
+    // naaz's interactions (e), camera glides to the object and back
     bedroom->update(window, deltaTime, playerPosition, getLookDirection());
     g_playerPos = playerPosition;
 
@@ -560,6 +521,16 @@ if (g_currentScene == 2 && bedroom) {
     }
 } else {
     glUniform3f(pointPositionLocation, -0.65f, 0.9f, -0.1f);
+
+    //req: study interactions (e or o), camera glides to the object and back
+    studyInteractions.update(window, deltaTime, playerPosition, getLookDirection());
+    g_playerPos = playerPosition;
+
+    if (studyInteractions.isBusy()) {
+        glm::vec3 eye = getEyePosition();
+        view = studyInteractions.view(eye, eye + getLookDirection());
+        glUniformMatrix4fv(viewLocation, 1, GL_FALSE, glm::value_ptr(view));
+    }
 }
 
 //req: switch scenes (scene 1 only drawn when active)
@@ -612,11 +583,14 @@ glm::mat4 clockModel = glm::translate(
     glm::vec3(-0.3f, 0.35f, -3.5f)
 );
 
-// horror: clock rocks on its base (Naaz)
+// horror: clock rocks on its base (naaz)
 clockModel = rotateAround(
     clockModel, glm::vec3(0.0f, clock.getBottom(), 0.0f),
     horrorFade * 3.0f * std::sin(time * 1.7f), glm::vec3(0, 0, 1)
 );
+
+//req: clock rocks on interaction
+clockModel = studyInteractions.animate(clockId, clockModel, glm::vec3(0.0f, clock.getBottom(), 0.0f));
 
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(clockModel)
@@ -646,15 +620,8 @@ globe.drawMesh(0);
 // centre of the globe sphere
 glm::vec3 sphereCenter(-0.0639353f, 0.346364f, 0.081445f);
 
-// rotate the sphere around its centre
-glm::mat4 sphereModel = glm::translate(globeModel, sphereCenter);
-
-sphereModel = glm::rotate(
-    sphereModel,
-    glm::radians(globeAngle),
-    glm::vec3(0.0f, 1.0f, 0.0f)
-);
-sphereModel = glm::translate(sphereModel, -sphereCenter);
+//req: globe sphere spins on interaction
+glm::mat4 sphereModel = studyInteractions.animate(globeId, globeModel, sphereCenter);
 
 // rotating sphere
 glUniformMatrix4fv(
@@ -672,8 +639,8 @@ paintingModel = glm::scale(
     glm::vec3(0.6f)
 );
 
-// horror: painting swings on its nail (Naaz)
-// models are centred so the top is at -getBottom()
+// horror: painting swings on its nail (naaz)
+// models are centred so the top is at -getbottom()
 paintingModel = rotateAround(
     paintingModel, glm::vec3(0.0f, -painting.getBottom(), 0.0f),
     horrorFade * 12.0f * std::sin(time * 1.1f), glm::vec3(0, 0, 1)
@@ -734,10 +701,13 @@ lampModel = glm::scale(
     glm::vec3(lampScale)
 );
 
+//req: lamp glows on interaction
+glUniform3fv(glowLocation, 1, glm::value_ptr(studyInteractions.glow(lampId)));
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(lampModel)
 );
 lamp.draw();
+glUniform3f(glowLocation, 0.0f, 0.0f, 0.0f);
 // chair beside the table, facing the desk
 float chairScale = 0.65f;
 float chairHeight = -0.65f - chair.getBottom() * chairScale;
@@ -758,7 +728,7 @@ chairModel = glm::scale(
     glm::vec3(chairScale)
 );
 
-// horror: chair drags away from the desk (Naaz)
+// horror: chair drags away from the desk (naaz)
 chairModel = slide(
     chairModel,
     glm::vec3(0.0f, 0.0f, horrorFade * 0.5f * (0.5f + 0.5f * std::sin(time * 0.6f)))
@@ -776,21 +746,8 @@ chest.drawMesh(4);
 
 // back edge of the lid after scaling
 glm::vec3 lidHinge(0.0f, 0.2350f, -0.5452f);
-glm::mat4 lidModel = glm::translate(
-    chestModel,
-    lidHinge
-);
-
-lidModel = glm::rotate(
-    lidModel,
-    glm::radians(lidAngle),
-    glm::vec3(1.0f, 0.0f, 0.0f)
-);
-
-lidModel = glm::translate(
-    lidModel,
-    -lidHinge
-);
+//req: chest lid opens on interaction, then closes by itself
+glm::mat4 lidModel = studyInteractions.animate(chestId, chestModel, lidHinge);
 
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(lidModel)

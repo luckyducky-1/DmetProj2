@@ -1,6 +1,6 @@
 #pragma once
 
-// glad loads OpenGL 3.3
+// glad loads opengl 3.3
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
