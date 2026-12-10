@@ -34,8 +34,7 @@ void InteractionSystem::update(
 )
 {
     // react to the moment e goes down
-    bool keyDown = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS
-                || glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS;
+    bool keyDown = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS;
     bool justPressed = keyDown && !keyWasDown;
     keyWasDown = keyDown;
 
