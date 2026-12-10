@@ -109,7 +109,7 @@ int InteractionSystem::findTarget(
             }
         }
 
-        // If two objects qualify, the nearer one wins.
+        // nearer object wins
         if (best < 0 || distance < bestDistance) {
             best = i;
             bestDistance = distance;
@@ -137,8 +137,7 @@ float InteractionSystem::strength(int id) const
         return 0.0f;
     }
 
-    // Start reacting just before the camera arrives, and settle back
-    // to rest while the camera returns.
+    // object reacts during the show and settles as the camera returns
     float start = glm::smoothstep(moveInTime * 0.8f, moveInTime + 0.5f, timer);
     float finish = glm::smoothstep(totalTime - moveOutTime, totalTime, timer);
 
@@ -178,14 +177,13 @@ glm::mat4 InteractionSystem::animate(
 
     switch (objects[id].reaction) {
     case Reaction::Rock: {
-        // Swing up to 14 degrees each way, a bit under once a second.
+        // swing up to 14 degrees each way
         float angle = 14.0f * amount * std::sin(timer * 5.0f);
         return rotateAround(model, pivot, angle, glm::vec3(1, 0, 0));
     }
 
     case Reaction::Spin: {
-        // One full turn during the show. 360 degrees looks the same
-        // as 0, so the object ends exactly where it started.
+        // one full turn, ends where it started
         float progress = glm::smoothstep(
             moveInTime, moveInTime + showTime, timer
         );
@@ -193,7 +191,7 @@ glm::mat4 InteractionSystem::animate(
     }
 
     case Reaction::Float: {
-        // Rise up, then bob gently.
+        // rise up then bob
         float height = 0.35f + 0.05f * std::sin(timer * 4.0f);
         return glm::translate(model, glm::vec3(0.0f, height * amount, 0.0f));
     }
@@ -204,7 +202,7 @@ glm::mat4 InteractionSystem::animate(
     }
 
     case Reaction::Glow:
-        // Glowing changes the colour, not the shape (see glow()).
+        // glow only changes colour (see glow())
         return model;
     }
 
@@ -219,7 +217,7 @@ glm::vec3 InteractionSystem::glow(int id) const
         return glm::vec3(0.0f);
     }
 
-    // A slight flicker, like a real flame.
+    // slight flicker like a flame
     float flicker = 0.85f + 0.15f * std::sin(timer * 17.0f);
 
     return objects[id].glowColor * amount * flicker;

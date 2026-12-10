@@ -1,4 +1,3 @@
-// glad loads the OpenGL 3.3 functions (same loader on every platform).
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -131,7 +130,7 @@ int main()
 
     glfwMakeContextCurrent(window);
 
-    // Load the OpenGL functions (must happen after the context exists).
+    // load OpenGL functions after the context exists
     if (!gladLoadGLLoader((GLADloadproc)glfwGetProcAddress)) {
         std::cerr << "Failed to initialise glad\n";
         glfwDestroyWindow(window);
@@ -153,7 +152,7 @@ int main()
             std::string(PROJECT_ROOT) +
             "/assets/models/painted_wooden_table_1k/";
 
-        // Keep the model alive only while the OpenGL context exists.
+        // keep the model alive only while the context exists
         Model table(
             folder + "painted_wooden_table_1k.fbx",
             folder + "textures/painted_wooden_table_diff_1k.jpg"
@@ -253,7 +252,7 @@ glUniform3f(
     -0.5f, -1.0f, -0.3f
 );
 
-// Place the warm light near the lamp shade
+// warm light near the lamp shade
 glUniform3f(
     glGetUniformLocation(program, "pointPosition"),
     -0.65f, 0.9f, -0.1f
@@ -264,7 +263,7 @@ glUniform3f(
     1.5f, 2.5f, 2.0f
 );
 
-// Aim the spotlight from its position toward the model's centre.
+// aim the spotlight at the model's centre
 glUniform3f(
     glGetUniformLocation(program, "spotDirection"),
     -1.5f, -2.5f, -2.0f
@@ -299,17 +298,16 @@ float lidAngle = 0.0f;
 bool globeSpinning = false;
 bool eWasPressed = false;
 float globeAngle = 0.0f;
-// Player's position (moved by PlayerCamera.cpp)
+// player position (set in PlayerCamera.cpp)
 glm::vec3 playerPosition = g_playerPos;
-// Camera viewing direction (used by the bedroom scene, Naaz)
+// camera look direction (bedroom scene, Naaz)
 glm::vec3 cameraFront = glm::normalize(
     glm::vec3(0.0f, 0.0f, 0.0f) - playerPosition
 );
 float lastFrameTime = static_cast<float>(glfwGetTime());
 
-// ---- Scene 2 and horror objects (Naaz) ----
-// Load the bedroom. If its models haven't been downloaded yet we
-// just keep the study running instead of closing the program.
+// scene 2 and horror objects (Naaz)
+// load the bedroom, keep running the study if models are missing
 std::unique_ptr<BedroomScene> bedroom;
 try {
     bedroom = std::make_unique<BedroomScene>();
@@ -318,7 +316,7 @@ try {
 }
 
 
-// 0 = horror off, 1 = fully on. Fades so objects don't jump.
+// horror fade, 0 = off, 1 = on
 float horrorFade = 0.0f;
 
 GLint glowLocation = glGetUniformLocation(program, "glowColor");
@@ -329,10 +327,10 @@ glUniform3f(glowLocation, 0.0f, 0.0f, 0.0f);
             glfwPollEvents();
 bool hPressed = glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS;
 
-// Toggle once per press, rather than once per frame.
+// toggle once per press
 if (hPressed && !hWasPressed) {
     horrorMode = !horrorMode;
-    //req: horror sound effect (loops while horror mode is on, stops when it is off)
+    //req: horror sound loop while horror mode is on
     if (horrorMode) loopSound(SND_HORROR); else stopSound(SND_HORROR);
 
     glfwSetWindowTitle(
@@ -344,28 +342,28 @@ if (hPressed && !hWasPressed) {
 }
 
 hWasPressed = hPressed;
-// Press O to open or close the chest when nearby
+// O opens or closes the chest when nearby
 bool oPressed = glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS && g_currentScene == 1;
 
-// Chest position in the room
+// chest position
 glm::vec3 chestPosition(1.4f, 0.0f, -3.1f);
 
-// Maximum interaction distance
+// max interaction distance
 float chestInteractionRange = 4.0f;
 
-// Calculate horizontal distance from player to chest
+// horizontal distance to the chest
 float distanceToChest = glm::length(
     glm::vec2(
         playerPosition.x - chestPosition.x,
         playerPosition.z - chestPosition.z
     )
 );
-// Debug: show distance when O is pressed
+// debug: show distance when O is pressed
 if (oPressed && !oWasPressed) {
     std::cout << "Distance to chest: "
               << distanceToChest << std::endl;
 }
-// Debug chest interaction
+// debug chest interaction
 if (oPressed && !oWasPressed) {
     std::cout << "Player X: " << playerPosition.x
               << " Z: " << playerPosition.z
@@ -375,7 +373,7 @@ if (oPressed && !oWasPressed) {
               << " | Range: " << chestInteractionRange
               << std::endl;
 }
-// Open or close only when close enough
+// open or close only when close enough
 if (oPressed && !oWasPressed) {
 
     std::cout << "Distance to chest: "
@@ -389,17 +387,17 @@ if (oPressed && !oWasPressed) {
     }
 }
 oWasPressed = oPressed;
-// Detect a single press of E
+// single press of E
 bool ePressed = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS && g_currentScene == 1;
 
-// Globe interaction position and range
+// globe position and range
 glm::vec3 globePosition(-1.8f, -0.05f, 0.3f);
 float globeInteractionRange = 3.5f;
 
-// Use the player's actual position
+// player's actual position
 glm::vec3 cameraPosition = playerPosition;
 
-// Calculate horizontal distance to the globe
+// horizontal distance to the globe
 float distanceToGlobe = glm::length(
     glm::vec2(
         cameraPosition.x - globePosition.x,
@@ -407,7 +405,7 @@ float distanceToGlobe = glm::length(
     )
 );
 
-// Rotate globe only when the player is nearby
+// rotate globe only when the player is nearby
 if (ePressed && !eWasPressed && !globeSpinning) {
 
     std::cout << "Distance to globe: "
@@ -423,18 +421,18 @@ if (ePressed && !eWasPressed && !globeSpinning) {
     }
 }
 eWasPressed = ePressed;
-// Move the lid gradually toward its target angle
+// move the lid toward its target angle
 float currentTime = static_cast<float>(glfwGetTime());
 float deltaTime = currentTime - lastFrameTime;
 lastFrameTime = currentTime;
 //req: move and turn the player (frame-rate independent)
 processInput(window, deltaTime);
 playerPosition = g_playerPos;
-// Animate the globe after interaction
+// animate the globe after interaction
 if (globeSpinning) {
     globeAngle += 120.0f * deltaTime;
 
-    // Complete one full rotation, then reset
+    // one full rotation then reset
     if (globeAngle >= 360.0f) {
         globeAngle = 0.0f;
         globeSpinning = false;
@@ -458,7 +456,7 @@ if (lidAngle < targetAngle) {
             if (width == 0 || height == 0) {
                 continue;
             }
-//req: camera view for the current mode (first/third person, top, front, side, perspective)
+//req: camera view for the current mode
 view = getViewMatrix(horrorMode, currentTime);
 glUniformMatrix4fv(
     viewLocation,
@@ -470,14 +468,14 @@ glUniformMatrix4fv(
             glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            //req: perspective or orthographic projection for the current view
+            //req: perspective or orthographic projection
             glm::mat4 projection = getProjectionMatrix(width, height);
 
             glUniformMatrix4fv(
                 projectionLocation, 1, GL_FALSE,
                 glm::value_ptr(projection)
             );
-            // Hold 1, 2, or 3 to isolate a light and inspect its effect
+            // hold 1, 2 or 3 to isolate a light
 bool moonOnly = glfwGetKey(window, GLFW_KEY_1) == GLFW_PRESS;
 bool pointOnly = glfwGetKey(window, GLFW_KEY_2) == GLFW_PRESS;
 bool spotOnly = glfwGetKey(window, GLFW_KEY_3) == GLFW_PRESS;
@@ -500,7 +498,7 @@ glm::vec3 spotTarget(0.0f);
 if (horrorMode) {
     moonColor *= 0.25f;
 
-    // Uneven, time-based flickering.
+    // uneven flicker
     float flicker =
         0.55f +
         0.25f * std::sin(time * 7.0f) +
@@ -542,16 +540,16 @@ glUniform3fv(
     1, glm::value_ptr(spotDirection)
 );
 
-// ---- Scene 2 and horror objects (Naaz) ----
+// scene 2 and horror objects (Naaz)
 horrorFade = fadeHorror(horrorFade, horrorMode, deltaTime);
 
 //req: scene 2 uses the same player, boundaries and cameras as scene 1
-// the lamp (point light) follows the scene
+// lamp light follows the scene
 if (g_currentScene == 2 && bedroom) {
     glUniform3fv(pointPositionLocation, 1,
                  glm::value_ptr(bedroom->lampPosition()));
 
-    // Naaz's interactions (E): the camera glides to the object, then back
+    // Naaz's interactions (E), camera glides to the object and back
     bedroom->update(window, deltaTime, playerPosition, getLookDirection());
     g_playerPos = playerPosition;
 
@@ -564,9 +562,9 @@ if (g_currentScene == 2 && bedroom) {
     glUniform3f(pointPositionLocation, -0.65f, 0.9f, -0.1f);
 }
 
-//req: switch scenes (scene 1 is drawn only when it is the current scene)
+//req: switch scenes (scene 1 only drawn when active)
 if (g_currentScene == 1) {
-// Place the floor below the furniture
+// floor below the furniture
 glm::mat4 floorModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(0.0f, -0.65f, 0.0f)
@@ -582,7 +580,7 @@ glUniformMatrix4fv(
 );
 floor.draw();
 
-// Match the walls to the floor edges
+// match walls to the floor edges
 glm::mat4 wallModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(0.0f, 0.85f, 0.0f)
@@ -598,7 +596,7 @@ glUniformMatrix4fv(
 );
 
 walls.draw();
-// Keep the shelf near the back wall
+// shelf near the back wall
 glm::mat4 shelfModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(-1.8f, 0.35f, -3.5f)
@@ -608,13 +606,13 @@ glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(shelfModel)
 );
 shelf.draw();
-// Place the clock beside the bookshelf
+// clock beside the bookshelf
 glm::mat4 clockModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(-0.3f, 0.35f, -3.5f)
 );
 
-// Horror: the clock rocks on its base as if about to topple (Naaz)
+// horror: clock rocks on its base (Naaz)
 clockModel = rotateAround(
     clockModel, glm::vec3(0.0f, clock.getBottom(), 0.0f),
     horrorFade * 3.0f * std::sin(time * 1.7f), glm::vec3(0, 0, 1)
@@ -624,7 +622,7 @@ glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(clockModel)
 );
 clock.draw();
-// Place the globe beside the desk
+// globe beside the desk
 glm::mat4 globeModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(-1.8f, -0.05f, 0.3f)
@@ -639,17 +637,16 @@ glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(globeModel)
 );
 
-// Temporarily display mesh 1 only
-// Draw the stationary globe stand
+// globe stand
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(globeModel)
 );
 globe.drawMesh(0);
 
-// Center of the globe sphere
+// centre of the globe sphere
 glm::vec3 sphereCenter(-0.0639353f, 0.346364f, 0.081445f);
 
-// Rotate the sphere around its own center
+// rotate the sphere around its centre
 glm::mat4 sphereModel = glm::translate(globeModel, sphereCenter);
 
 sphereModel = glm::rotate(
@@ -659,12 +656,12 @@ sphereModel = glm::rotate(
 );
 sphereModel = glm::translate(sphereModel, -sphereCenter);
 
-// Draw only the rotating sphere
+// rotating sphere
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(sphereModel)
 );
 globe.drawMesh(1);
-// Hang the painting beside the clock
+// painting beside the clock
 glm::mat4 paintingModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(1.4f, 1.1f, -3.85f)
@@ -675,8 +672,8 @@ paintingModel = glm::scale(
     glm::vec3(0.6f)
 );
 
-// Horror: the painting swings on its nail (Naaz)
-// Models are centred, so the top edge is at -getBottom().
+// horror: painting swings on its nail (Naaz)
+// models are centred so the top is at -getBottom()
 paintingModel = rotateAround(
     paintingModel, glm::vec3(0.0f, -painting.getBottom(), 0.0f),
     horrorFade * 12.0f * std::sin(time * 1.1f), glm::vec3(0, 0, 1)
@@ -686,7 +683,7 @@ glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(paintingModel)
 );
 painting.draw();
-// Rest the chest on the floor beneath the painting
+// chest on the floor under the painting
 float floorHeight = -0.65f;
 float chestScale = 0.65f;
 float chestHeight = floorHeight - chest.getBottom() * chestScale;
@@ -700,8 +697,8 @@ chestModel = glm::scale(
     chestModel,
     glm::vec3(chestScale)
 );
-// The chest is drawn later so its lid can move separately.
-// Position the table so its lowest point touches the floor
+// chest is drawn later so the lid can move
+// table on the floor
 float tableFloorHeight = -0.65f;
 
 glm::mat4 tableModel = glm::translate(
@@ -713,22 +710,20 @@ glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(tableModel)
 );
 table.draw();
-// Start near the left edge of the table
-// Rest the lamp base on the tabletop
 float lampScale = 0.25f;
 
-// Table's new position after lowering it to the floor
+// table position after lowering it
 float tableY = tableFloorHeight - table.getBottom();
 
-// Calculate the tabletop height using the table's upper bound
+// tabletop height
 float tableTop = tableY + 0.40f;
-// Place the lamp base directly on the tabletop
+// lamp base on the tabletop
 float lampHeight = tableTop - lamp.getBottom() * lampScale;
 glm::mat4 lampModel = glm::translate(
     glm::mat4(1.0f),
     glm::vec3(-0.65f, lampHeight, -0.15f)
 );
-// Face the lamp toward the chair
+// face the lamp toward the chair
 lampModel = glm::rotate(
     lampModel,
     glm::radians(180.0f),
@@ -743,9 +738,7 @@ glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(lampModel)
 );
 lamp.draw();
-// Our loader gives every model a longest side of two units
-// Scale the chair down and place it beside the table
-// Face the chair toward the desk and keep its feet on the floor
+// chair beside the table, facing the desk
 float chairScale = 0.65f;
 float chairHeight = -0.65f - chair.getBottom() * chairScale;
 
@@ -765,13 +758,13 @@ chairModel = glm::scale(
     glm::vec3(chairScale)
 );
 
-// Horror: the chair slowly drags itself away from the desk (Naaz)
+// horror: chair drags away from the desk (Naaz)
 chairModel = slide(
     chairModel,
     glm::vec3(0.0f, 0.0f, horrorFade * 0.5f * (0.5f + 0.5f * std::sin(time * 0.6f)))
 );
 
-// Draw the chest without moving its base
+// chest base
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(chestModel)
 );
@@ -781,7 +774,7 @@ chest.drawMesh(2);
 chest.drawMesh(3);
 chest.drawMesh(4);
 
-// Back edge of the lid, after model scaling
+// back edge of the lid after scaling
 glm::vec3 lidHinge(0.0f, 0.2350f, -0.5452f);
 glm::mat4 lidModel = glm::translate(
     chestModel,
@@ -805,14 +798,14 @@ glUniformMatrix4fv(
 
 chest.drawMesh(1);
 
-// Draw the chair in its original position
+// chair in its original position
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(chairModel)
 );
 
 chair.draw();
 } else if (bedroom) {
-    //req: draw scene 2 (the bedroom)
+    //req: draw scene 2 (bedroom)
     bedroom->draw(modelLocation, glowLocation, time, horrorFade);
 }
 //req: draw the player in both scenes

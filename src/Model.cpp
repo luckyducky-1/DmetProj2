@@ -29,7 +29,7 @@ Model::Model(
 {
     Assimp::Importer importer;
 
-    // Bake imported node transforms into the mesh vertices.
+    // bake node transforms into the vertices
     unsigned int importFlags =
     aiProcess_Triangulate |
     aiProcess_GenSmoothNormals;
@@ -74,8 +74,8 @@ if (scene &&
 
     try {
 
-        // Measure the whole model before uploading its meshes.
-        // Keep track of each chest part's original position
+        // measure the model before uploading meshes
+        // track each chest part's original position
 std::vector<aiMatrix4x4> meshTransforms(
     scene->mNumMeshes,
     aiMatrix4x4()
@@ -137,7 +137,7 @@ if (longestSide <= 0.0f) {
 
 
 float fitScale = 2.0f / longestSide;
-// Store the bottom after centering and scaling
+// bottom after centering and scaling
 bottom = (minimum.y - center.y) * fitScale;
         meshes.reserve(scene->mNumMeshes);
 std::unordered_map<std::string, GLuint> loadedTextures;
@@ -152,7 +152,7 @@ scene->mMaterials[source->mMaterialIndex]->Get(
     AI_MATKEY_NAME, materialName
 );
 
-// Skip the glass so the clock face stays visible
+// skip the glass so the clock face shows
 if (std::string(materialName.C_Str()) ==
     "vintage_grandfather_clock_01_glass") {
     continue;
@@ -234,8 +234,7 @@ const auto& uv = source->mTextureCoords[0][i];
 }
 
 
-            // Show the globe parts so we can find the sphere
-// Check the parts of the new globe model
+            // print globe parts to find the sphere
 if (modelPath.find("globe_separated.glb") != std::string::npos) {
     std::cout << "Globe mesh " << m
               << " | Name: " << mesh.name
@@ -252,7 +251,7 @@ if (modelPath.find("globe_separated.glb") != std::string::npos) {
             if (modelPath.find("treasure_chest") != std::string::npos) {
     std::cout << "Chest mesh: " << mesh.name << std::endl;
 }
-// Use the mesh's own colour texture when one is available
+// use the mesh's own texture if it has one
 const aiMaterial* material =
     scene->mMaterials[source->mMaterialIndex];
 

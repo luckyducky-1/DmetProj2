@@ -5,7 +5,7 @@
 
 //req: four visible view buttons (top, front, side, perspective)
 
-// one button on the screen (sizes are in window pixels, from the top left)
+// one button on screen (window pixels, from top left)
 struct ViewButton {
     const char* label;
     ViewMode    mode;
