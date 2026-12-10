@@ -3,7 +3,7 @@
 #include <iostream>
 #include <string>
 
-//req: four visible view buttons (top, front, side, perspective)
+// four visible view buttons (top, front, side, perspective)
 
 // one button on screen (window pixels, from top left)
 struct ViewButton {

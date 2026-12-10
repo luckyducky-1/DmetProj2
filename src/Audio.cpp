@@ -18,7 +18,7 @@ static bool      g_audioReady = false;
 static ma_sound  g_sounds[SOUND_COUNT];
 static bool      g_loaded[SOUND_COUNT] = {};
 
-//req: one sound file per effect, in assets/sounds (.mp3 or .wav)
+// one sound file per effect, in assets/sounds (.mp3 or .wav)
 static const char* SOUND_NAMES[SOUND_COUNT] = {
     "step",    // snd_step   - player walking
     "bump",    // snd_bump   - hitting a boundary
@@ -64,7 +64,7 @@ void playSound(SoundId id)
     ma_sound_start(&s);
 }
 
-//req: horror sound effect loop (runs until horror is toggled off)
+// horror sound effect loop (runs until horror is toggled off)
 void loopSound(SoundId id)
 {
     if (!g_audioReady || !g_loaded[id]) return;

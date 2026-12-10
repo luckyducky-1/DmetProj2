@@ -1,6 +1,6 @@
 #pragma once
 
-//req: sound effects (bonus)
+// sound effects (bonus)
 enum SoundId { SND_STEP, SND_BUMP, SND_SCENE, SND_VIEW, SND_HORROR };
 
 void initAudio();            // call once after the window is created

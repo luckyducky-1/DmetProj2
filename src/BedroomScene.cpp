@@ -132,7 +132,7 @@ BedroomScene::BedroomScene()
     light.glowColor = glm::vec3(1.4f, 0.75f, 0.25f);  // warm candle light
     lanternId = interactions.add(light);
 
-    //req: armchair spins (interaction 3)
+    // armchair spins (interaction 3)
     glm::vec3 armchairCentre(armchairSpot.x, floorY + 0.5f, armchairSpot.z);
 
     Interactable seat;
@@ -144,7 +144,7 @@ BedroomScene::BedroomScene()
     seat.reaction = Reaction::Spin;
     armchairId = interactions.add(seat);
 
-    //req: wardrobe floats (interaction 4)
+    // wardrobe floats (interaction 4)
     glm::vec3 wardrobeCentre(wardrobeSpot.x, floorY + 1.2f, wardrobeSpot.z);
 
     Interactable cabinet;

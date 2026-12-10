@@ -219,7 +219,7 @@ Model chest(
     chestFolder + "treasure_chest_1k.gltf",
     chestFolder + "textures/treasure_chest_diff_1k.jpg"
 );
-//req: load the player model
+// load the player model
 std::string playerFolder =
     std::string(PROJECT_ROOT) +
     "/assets/models/player/";
@@ -230,7 +230,7 @@ Model player(
 );
 // mouse, keyboard and view buttons for the player camera
 setupPlayerCamera(window);
-        initAudio(); //req: start the sound system
+        initAudio(); // start the sound system
 initViewButtons();
         GLint modelLocation = glGetUniformLocation(program, "model");
         GLint viewLocation = glGetUniformLocation(program, "view");
@@ -292,7 +292,7 @@ bool lWasPressed = false;   // l changes the lamp colour
 int lampColorMode = 0;
 std::string lastTitle;
 
-//req: study interactions use the shared interaction system
+// study interactions use the shared interaction system
 InteractionSystem studyInteractions;
 
 Interactable globeObject;
@@ -353,6 +353,19 @@ try {
 // horror fade, 0 = off, 1 = on
 float horrorFade = 0.0f;
 
+// interactions always play in first person
+// if the player was in third person, switch back once the interaction ends
+bool returnToThirdPerson = false;
+auto firstPersonWhileBusy = [&](bool busy) {
+    if (busy && g_thirdPerson) {
+        returnToThirdPerson = true;
+        g_thirdPerson = false;
+    } else if (!busy && returnToThirdPerson) {
+        returnToThirdPerson = false;
+        g_thirdPerson = true;
+    }
+};
+
 GLint glowLocation = glGetUniformLocation(program, "glowColor");
 GLint pointPositionLocation = glGetUniformLocation(program, "pointPosition");
 glUniform3f(glowLocation, 0.0f, 0.0f, 0.0f);
@@ -364,13 +377,13 @@ bool hPressed = glfwGetKey(window, GLFW_KEY_H) == GLFW_PRESS;
 // toggle once per press
 if (hPressed && !hWasPressed) {
     horrorMode = !horrorMode;
-    //req: horror sound loop while horror mode is on
+    // horror sound loop while horror mode is on
     if (horrorMode) loopSound(SND_HORROR); else stopSound(SND_HORROR);
 }
 
 hWasPressed = hPressed;
 
-//req: window title shows the current scene and horror state
+// window title shows the current scene and horror state
 std::string title = std::string("Haunted House - ")
                   + (g_currentScene == 1 ? "Study" : "Bedroom")
                   + (horrorMode ? " - Horror ON" : "");
@@ -379,7 +392,7 @@ if (title != lastTitle) {
     lastTitle = title;
 }
 
-//req: l changes the lamp light colour
+// l changes the lamp light colour
 bool lPressed = glfwGetKey(window, GLFW_KEY_L) == GLFW_PRESS;
 if (lPressed && !lWasPressed) {
     lampColorMode = (lampColorMode + 1) % 3;
@@ -389,7 +402,7 @@ lWasPressed = lPressed;
 float currentTime = static_cast<float>(glfwGetTime());
 float deltaTime = currentTime - lastFrameTime;
 lastFrameTime = currentTime;
-//req: move and turn the player (frame-rate independent)
+// move and turn the player (frame-rate independent)
 processInput(window, deltaTime);
 playerPosition = g_playerPos;
             if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
@@ -402,7 +415,7 @@ playerPosition = g_playerPos;
             if (width == 0 || height == 0) {
                 continue;
             }
-//req: camera view for the current mode
+// camera view for the current mode
 view = getViewMatrix(horrorMode, currentTime);
 glUniformMatrix4fv(
     viewLocation,
@@ -414,7 +427,7 @@ glUniformMatrix4fv(
             glClearColor(0.08f, 0.09f, 0.12f, 1.0f);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            //req: perspective or orthographic projection
+            // perspective or orthographic projection
             glm::mat4 projection = getProjectionMatrix(width, height);
 
             glUniformMatrix4fv(
@@ -443,14 +456,14 @@ const glm::vec3 lampColors[3] = {
 };
 glm::vec3 pointColor = lampColors[lampColorMode];
 
-//req: lamp brightness pulses slowly without any key
+// lamp brightness pulses slowly without any key
 pointColor *= 0.9f + 0.1f * std::sin(time * 1.5f);
 glm::vec3 spotColor(0.90f, 0.95f, 1.10f);
 
 glm::vec3 spotPosition(1.5f, 2.5f, 2.0f);
 glm::vec3 spotTarget(0.0f);
 
-//req: bedroom spotlight shines on the bed
+// bedroom spotlight shines on the bed
 if (g_currentScene == 2) {
     spotPosition = glm::vec3(0.0f, 2.6f, 0.5f);
     spotTarget = glm::vec3(0.0f, -0.4f, -2.8f);
@@ -504,14 +517,15 @@ glUniform3fv(
 // scene 2 and horror objects (naaz)
 horrorFade = fadeHorror(horrorFade, horrorMode, deltaTime);
 
-//req: scene 2 uses the same player, boundaries and cameras as scene 1
+// scene 2 uses the same player, boundaries and cameras as scene 1
 // lamp light follows the scene
 if (g_currentScene == 2 && bedroom) {
     glUniform3fv(pointPositionLocation, 1,
                  glm::value_ptr(bedroom->lampPosition()));
 
-    // naaz's interactions (e), camera glides to the object and back
+    // interactions (e), camera glides to the object and back
     bedroom->update(window, deltaTime, playerPosition, getLookDirection());
+    firstPersonWhileBusy(bedroom->isBusy());
     g_playerPos = playerPosition;
 
     if (bedroom->isBusy()) {
@@ -522,8 +536,9 @@ if (g_currentScene == 2 && bedroom) {
 } else {
     glUniform3f(pointPositionLocation, -0.65f, 0.9f, -0.1f);
 
-    //req: study interactions (e or o), camera glides to the object and back
+    // study interactions (e or o), camera glides to the object and back
     studyInteractions.update(window, deltaTime, playerPosition, getLookDirection());
+    firstPersonWhileBusy(studyInteractions.isBusy());
     g_playerPos = playerPosition;
 
     if (studyInteractions.isBusy()) {
@@ -533,7 +548,7 @@ if (g_currentScene == 2 && bedroom) {
     }
 }
 
-//req: switch scenes (scene 1 only drawn when active)
+// switch scenes (scene 1 only drawn when active)
 if (g_currentScene == 1) {
 // floor below the furniture
 glm::mat4 floorModel = glm::translate(
@@ -589,7 +604,7 @@ clockModel = rotateAround(
     horrorFade * 3.0f * std::sin(time * 1.7f), glm::vec3(0, 0, 1)
 );
 
-//req: clock rocks on interaction
+// clock rocks on interaction
 clockModel = studyInteractions.animate(clockId, clockModel, glm::vec3(0.0f, clock.getBottom(), 0.0f));
 
 glUniformMatrix4fv(
@@ -620,7 +635,7 @@ globe.drawMesh(0);
 // centre of the globe sphere
 glm::vec3 sphereCenter(-0.0639353f, 0.346364f, 0.081445f);
 
-//req: globe sphere spins on interaction
+// globe sphere spins on interaction
 glm::mat4 sphereModel = studyInteractions.animate(globeId, globeModel, sphereCenter);
 
 // rotating sphere
@@ -701,7 +716,7 @@ lampModel = glm::scale(
     glm::vec3(lampScale)
 );
 
-//req: lamp glows on interaction
+// lamp glows on interaction
 glUniform3fv(glowLocation, 1, glm::value_ptr(studyInteractions.glow(lampId)));
 glUniformMatrix4fv(
     modelLocation, 1, GL_FALSE, glm::value_ptr(lampModel)
@@ -746,7 +761,7 @@ chest.drawMesh(4);
 
 // back edge of the lid after scaling
 glm::vec3 lidHinge(0.0f, 0.2350f, -0.5452f);
-//req: chest lid opens on interaction, then closes by itself
+// chest lid opens on interaction, then closes by itself
 glm::mat4 lidModel = studyInteractions.animate(chestId, chestModel, lidHinge);
 
 glUniformMatrix4fv(
@@ -762,12 +777,12 @@ glUniformMatrix4fv(
 
 chair.draw();
 } else if (bedroom) {
-    //req: draw scene 2 (bedroom)
+    // draw scene 2 (bedroom)
     bedroom->draw(modelLocation, glowLocation, time, horrorFade);
 }
-//req: draw the player in both scenes
+// draw the player in both scenes
 drawPlayer(player, modelLocation);
-//req: draw the four view buttons on top
+// draw the four view buttons on top
 drawViewButtons();
             glfwSwapBuffers(window);
         }

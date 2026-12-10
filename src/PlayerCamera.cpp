@@ -43,7 +43,7 @@ struct SceneInfo {
     float     spawnYaw;
 };
 
-//req: boundaries for both scenes
+// boundaries for both scenes
 SceneInfo g_scenes[2] = {
     // scene 1: the study
     { -0.65f, -3.5f, 3.5f, -3.3f, 3.5f,
@@ -106,7 +106,7 @@ void clampPitch()
     if (g_pitch < -89.0f) g_pitch = -89.0f;
 }
 
-//req: keep the player inside the scene boundaries
+// keep the player inside the scene boundaries
 void keepPlayerInside()
 {
     SceneInfo& scene = currentScene();
@@ -116,7 +116,7 @@ void keepPlayerInside()
     g_playerPos.y = scene.floorY;
 }
 
-//req: return to normal navigation
+// return to normal navigation
 void returnToNormalView()
 {
     g_viewMode        = VIEW_NORMAL;
@@ -125,10 +125,10 @@ void returnToNormalView()
     std::cout << "View: normal navigation" << std::endl;
 }
 
-//req: switch view with the top / front / side / perspective buttons
+// switch view with the top / front / side / perspective buttons
 void setViewMode(ViewMode mode)
 {
-    //req: perspective button toggles first and third person
+    // perspective button toggles first and third person
     if (mode == VIEW_PERSPECTIVE) {
         returnToNormalView();
         g_thirdPerson = !g_thirdPerson;
@@ -147,12 +147,12 @@ void setViewMode(ViewMode mode)
     g_orthoHalfHeight = START_ORTHO_HALF_HEIGHT;
     g_mouseLookActive = false;
 
-    playSound(SND_VIEW); //req: camera view sound effect
+    playSound(SND_VIEW); // camera view sound effect
     const char* names[] = { "normal", "top", "front", "side", "perspective" };
     std::cout << "View: " << names[mode] << std::endl;
 }
 
-//req: switch scenes at any time
+// switch scenes at any time
 void switchScene()
 {
     g_currentScene = (g_currentScene == 1) ? 2 : 1;
@@ -162,7 +162,7 @@ void switchScene()
     g_playerYaw = scene.spawnYaw;
     g_pitch     = START_PITCH;
     returnToNormalView();
-    playSound(SND_SCENE); //req: scene switch sound effect
+    playSound(SND_SCENE); // scene switch sound effect
 
     std::cout << "Scene " << g_currentScene << std::endl;
 }
@@ -179,7 +179,7 @@ void mouseButtonCallback(GLFWwindow* window, int button, int action, int /*mods*
         return;
     }
 
-    //req: hold right mouse to look around
+    // hold right mouse to look around
     if (button != GLFW_MOUSE_BUTTON_RIGHT) return;
 
     if (action == GLFW_PRESS && g_viewMode == VIEW_NORMAL) {
@@ -230,13 +230,13 @@ void keyCallback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, 
     if (action != GLFW_PRESS) return;
 
     switch (key) {
-    //req: first / third person camera switch
+    // first / third person camera switch
     case GLFW_KEY_C:
         g_thirdPerson = !g_thirdPerson;
         std::cout << (g_thirdPerson ? "Third person" : "First person") << std::endl;
         break;
 
-    //req: switch scenes at any time
+    // switch scenes at any time
     case GLFW_KEY_TAB:
         switchScene();
         break;
@@ -247,7 +247,7 @@ void keyCallback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, 
     case GLFW_KEY_6: setViewMode(VIEW_SIDE);        break;
     case GLFW_KEY_7: setViewMode(VIEW_PERSPECTIVE); break;
 
-    //req: return to normal navigation
+    // return to normal navigation
     case GLFW_KEY_R:
         returnToNormalView();
         break;
@@ -264,7 +264,7 @@ void setupPlayerCamera(GLFWwindow* window)
     keepPlayerInside();
 }
 
-//req: frame-rate independent keyboard movement and turning
+// frame-rate independent keyboard movement and turning
 void processInput(GLFWwindow* window, float deltaTime)
 {
     // speed * deltatime keeps it the same on any computer
@@ -277,7 +277,7 @@ void processInput(GLFWwindow* window, float deltaTime)
     if (glfwGetKey(window, GLFW_KEY_LEFT)  == GLFW_PRESS) g_playerYaw -= turn;
     if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) g_playerYaw += turn;
 
-    //req: up and down arrows look up and down
+    // up and down arrows look up and down
     if (glfwGetKey(window, GLFW_KEY_UP)   == GLFW_PRESS) g_pitch += turn;
     if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) g_pitch -= turn;
     clampPitch();
@@ -303,13 +303,13 @@ void processInput(GLFWwindow* window, float deltaTime)
     bool moving = glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS
                || glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS || glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS;
 
-    //req: footstep sound effect (player movement)
+    // footstep sound effect (player movement)
     if (moving && stepTimer <= 0.0f) {
         playSound(SND_STEP);
         stepTimer = (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS) ? 0.25f : 0.5f;
     }
 
-    //req: boundary hit sound effect (bump)
+    // boundary hit sound effect (bump)
     bool hitWall = std::abs(wanted.x - g_playerPos.x) > 0.0001f || std::abs(wanted.z - g_playerPos.z) > 0.0001f;
     if (hitWall && bumpTimer <= 0.0f) {
         playSound(SND_BUMP);
@@ -334,7 +334,7 @@ glm::mat4 getViewMatrix(bool horrorMode, float time)
     SceneInfo& scene  = currentScene();
     glm::vec3  center = scene.center;
 
-    //req: top / front / side / perspective views
+    // top / front / side / perspective views
     if (g_viewMode == VIEW_TOP) {
         return glm::lookAt(center + glm::vec3(0.0f, FIXED_VIEW_DISTANCE, 0.0f),
                            center, glm::vec3(0.0f, 0.0f, -1.0f));
@@ -353,7 +353,7 @@ glm::mat4 getViewMatrix(bool horrorMode, float time)
     glm::vec3 eye;
     float roll = 0.0f;
 
-    //req: horror camera movement (shaky, swaying camera)
+    // horror camera movement (shaky, swaying camera)
     if (horrorMode) {
         // every few seconds the shaking gets much stronger
         float burst = 1.0f + 3.0f * std::pow(std::max(0.0f, std::sin(time * 0.5f)), 8.0f);
@@ -373,10 +373,10 @@ glm::mat4 getViewMatrix(bool horrorMode, float time)
     else {
         glm::vec3 head = g_playerPos + glm::vec3(0.0f, PLAYER_EYE_HEIGHT, 0.0f);
 
-        //req: first person camera (eyes of the player)
+        // first person camera (eyes of the player)
         eye = head;
 
-        //req: third person camera (behind the player)
+        // third person camera (behind the player)
         if (g_thirdPerson) {
             eye = head - front * THIRD_PERSON_DISTANCE + WORLD_UP * THIRD_PERSON_HEIGHT;
         }
@@ -400,7 +400,7 @@ glm::mat4 getProjectionMatrix(int width, int height)
 {
     float aspect = static_cast<float>(width) / static_cast<float>(height);
 
-    //req: top / front / side use an orthographic camera
+    // top / front / side use an orthographic camera
     if (g_viewMode == VIEW_TOP || g_viewMode == VIEW_FRONT || g_viewMode == VIEW_SIDE) {
         float halfH = g_orthoHalfHeight;
         float halfW = halfH * aspect;
@@ -410,13 +410,13 @@ glm::mat4 getProjectionMatrix(int width, int height)
         return glm::ortho(-halfW, halfW, -halfH, halfH, nearCut, FIXED_VIEW_DISTANCE * 2.0f);
     }
 
-    //req: perspective camera
+    // perspective camera
     return glm::perspective(glm::radians(g_fov), aspect, NEAR_PLANE, FAR_PLANE);
 }
 
 // player model
 
-//req: draw the player model
+// draw the player model
 void drawPlayer(const Model& player, GLint locModel)
 {
     // in first person we are inside the head, so do not draw the body
