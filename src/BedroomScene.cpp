@@ -86,7 +86,7 @@ namespace {
         model.draw();
     }
 
-    // the direction a model faces when placed with standOnFloor()
+    // the direction a model faces when placed with standonfloor()
     glm::vec3 facing(float turn)
     {
         float angle = glm::radians(turn);
@@ -131,6 +131,30 @@ BedroomScene::BedroomScene()
     light.reaction = Reaction::Glow;
     light.glowColor = glm::vec3(1.4f, 0.75f, 0.25f);  // warm candle light
     lanternId = interactions.add(light);
+
+    //req: armchair spins (interaction 3)
+    glm::vec3 armchairCentre(armchairSpot.x, floorY + 0.5f, armchairSpot.z);
+
+    Interactable seat;
+    seat.name = "Armchair";
+    seat.position = armchairCentre;
+    seat.range = 3.0f;
+    seat.maxAngle = 40.0f;
+    seat.cameraSpot = glm::vec3(1.5f, 0.45f, -0.8f);
+    seat.reaction = Reaction::Spin;
+    armchairId = interactions.add(seat);
+
+    //req: wardrobe floats (interaction 4)
+    glm::vec3 wardrobeCentre(wardrobeSpot.x, floorY + 1.2f, wardrobeSpot.z);
+
+    Interactable cabinet;
+    cabinet.name = "Wardrobe";
+    cabinet.position = wardrobeCentre;
+    cabinet.range = 3.0f;
+    cabinet.maxAngle = 40.0f;
+    cabinet.cameraSpot = glm::vec3(-1.4f, 0.8f, -0.5f);
+    cabinet.reaction = Reaction::Float;
+    wardrobeId = interactions.add(cabinet);
 }
 
 glm::mat4 BedroomScene::standOnFloor(
@@ -180,7 +204,7 @@ void BedroomScene::keepInside(glm::vec3& playerPosition) const
 
 glm::vec3 BedroomScene::startPosition() const
 {
-    // By the door, looking into the room.
+    // by the door, looking into the room.
     return glm::vec3(0.0f, 1.8f, 3.2f);
 }
 
@@ -218,12 +242,12 @@ void BedroomScene::draw(
         modelLocation
     );
 
-    drawAt(
-        armchair,
-        standOnFloor(armchair, armchairSpot.x, armchairSpot.z,
-                     armchairSpot.size, armchairSpot.turn),
-        modelLocation
+    // armchair spins on interaction
+    glm::mat4 armchairMatrix = standOnFloor(
+        armchair, armchairSpot.x, armchairSpot.z, armchairSpot.size, armchairSpot.turn
     );
+    armchairMatrix = interactions.animate(armchairId, armchairMatrix, glm::vec3(0.0f));
+    drawAt(armchair, armchairMatrix, modelLocation);
 
     // desk lamp
     float nightstandHeight = topOf(nightstand, nightstandSpot.size) - floorY;
@@ -243,9 +267,10 @@ void BedroomScene::draw(
         wardrobeMatrix, glm::vec3(0.0f, wardrobe.getBottom(), 0.0f),
         shudder, glm::vec3(0, 0, 1)
     );
+    wardrobeMatrix = interactions.animate(wardrobeId, wardrobeMatrix);
     drawAt(wardrobe, wardrobeMatrix, modelLocation);
 
-    // The gothic chair moving
+    // the gothic chair moving
     glm::mat4 gothicMatrix = standOnFloor(
         gothicChair, gothicChairSpot.x, gothicChairSpot.z,
         gothicChairSpot.size, gothicChairSpot.turn
@@ -269,7 +294,7 @@ void BedroomScene::draw(
     );
     drawAt(chandelier, chandelierMatrix, modelLocation);
 
-    // 2 interactive objects
+    // interactive objects
 
     // rocking chair moves
     glm::vec3 chairBase(0.0f, rockingChair.getBottom(), 0.0f);
@@ -282,7 +307,7 @@ void BedroomScene::draw(
     chairMatrix = interactions.animate(rockingChairId, chairMatrix, chairBase);
     drawAt(rockingChair, chairMatrix, modelLocation);
 
-    // Lantern glows
+    // lantern glows
     glm::vec3 glow = interactions.glow(lanternId);
     float flicker = 0.5f + 0.5f * std::sin(time * 11.0f) * std::sin(time * 3.7f);
     glow += horror * flicker * glm::vec3(0.8f, 0.05f, 0.02f);

@@ -15,6 +15,7 @@ enum class Reaction {
     Spin,   // turns one full circle           (rotation)
     Float,  // rises up and bobs in the air    (translation)
     Grow,   // swells up and shrinks back      (scaling)
+    Open,   // lid swings open (rotation around a hinge)
     Glow    // lights up in a colour           (colour change)
 };
 
@@ -36,7 +37,7 @@ struct Interactable {
 
     Reaction reaction;
 
-    // only for Glow
+    // only for glow
     glm::vec3 glowColor = glm::vec3(1.0f, 0.55f, 0.2f);
 };
 

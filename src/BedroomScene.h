@@ -60,8 +60,10 @@ private:
     InteractionSystem interactions;
     int rockingChairId = -1;
     int lanternId = -1;
+    int armchairId = -1;   // spins
+    int wardrobeId = -1;   // floats
 
-    // Stands a model on the floor at x,z
+    // stands a model on the floor at x,z
     glm::mat4 standOnFloor(
         const Model& model, float x, float z, float size, float turn
     ) const;

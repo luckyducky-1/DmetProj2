@@ -33,8 +33,9 @@ void InteractionSystem::update(
     const glm::vec3& lookDirection
 )
 {
-    // react to the moment E goes down
-    bool keyDown = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS;
+    // react to the moment e goes down
+    bool keyDown = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS
+                || glfwGetKey(window, GLFW_KEY_O) == GLFW_PRESS;
     bool justPressed = keyDown && !keyWasDown;
     keyWasDown = keyDown;
 
@@ -199,6 +200,11 @@ glm::mat4 InteractionSystem::animate(
     case Reaction::Grow: {
         float size = 1.0f + 0.35f * amount;
         return glm::scale(model, glm::vec3(size));
+    }
+
+    case Reaction::Open: {
+        // swing the lid open around its hinge
+        return rotateAround(model, pivot, -75.0f * amount, glm::vec3(1, 0, 0));
     }
 
     case Reaction::Glow:

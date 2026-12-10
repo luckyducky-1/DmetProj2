@@ -128,6 +128,15 @@ void returnToNormalView()
 //req: switch view with the top / front / side / perspective buttons
 void setViewMode(ViewMode mode)
 {
+    //req: perspective button toggles first and third person
+    if (mode == VIEW_PERSPECTIVE) {
+        returnToNormalView();
+        g_thirdPerson = !g_thirdPerson;
+        playSound(SND_VIEW);
+        std::cout << (g_thirdPerson ? "Third person" : "First person") << std::endl;
+        return;
+    }
+
     // pressing the same view again goes back to normal
     if (g_viewMode == mode || mode == VIEW_NORMAL) {
         returnToNormalView();
@@ -258,7 +267,7 @@ void setupPlayerCamera(GLFWwindow* window)
 //req: frame-rate independent keyboard movement and turning
 void processInput(GLFWwindow* window, float deltaTime)
 {
-    // speed * deltaTime keeps it the same on any computer
+    // speed * deltatime keeps it the same on any computer
     float speed = MOVE_SPEED * deltaTime;
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
         speed *= SPRINT_MULTIPLIER;
@@ -267,6 +276,11 @@ void processInput(GLFWwindow* window, float deltaTime)
     float turn = ARROW_TURN_SPEED * deltaTime;
     if (glfwGetKey(window, GLFW_KEY_LEFT)  == GLFW_PRESS) g_playerYaw -= turn;
     if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) g_playerYaw += turn;
+
+    //req: up and down arrows look up and down
+    if (glfwGetKey(window, GLFW_KEY_UP)   == GLFW_PRESS) g_pitch += turn;
+    if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) g_pitch -= turn;
+    clampPitch();
 
     // walking works in every view
     glm::vec3 front = getWalkFront();

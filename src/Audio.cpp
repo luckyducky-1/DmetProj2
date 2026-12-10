@@ -20,11 +20,11 @@ static bool      g_loaded[SOUND_COUNT] = {};
 
 //req: one sound file per effect, in assets/sounds (.mp3 or .wav)
 static const char* SOUND_NAMES[SOUND_COUNT] = {
-    "step",    // SND_STEP   - player walking
-    "bump",    // SND_BUMP   - hitting a boundary
-    "scene",   // SND_SCENE  - switching scenes
-    "view",    // SND_VIEW   - changing camera view
-    "horror"   // SND_HORROR - horror toggle
+    "step",    // snd_step   - player walking
+    "bump",    // snd_bump   - hitting a boundary
+    "scene",   // snd_scene  - switching scenes
+    "view",    // snd_view   - changing camera view
+    "horror"   // snd_horror - horror toggle
 };
 
 // long clips are cut after this many milliseconds so they never pile up
