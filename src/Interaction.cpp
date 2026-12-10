@@ -1,7 +1,7 @@
 #include "Interaction.h"
 #include "Animation.h"
 
-// We only need keyboard input here, not OpenGL itself.
+
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
 
@@ -10,7 +10,7 @@
 #include <cmath>
 
 namespace {
-    // How long each part of an interaction takes, in seconds.
+    // timing interactions
     const float moveInTime = 1.0f;   // camera glides to the object
     const float showTime = 3.0f;     // object reacts while we watch
     const float moveOutTime = 1.0f;  // camera glides back, object settles
@@ -33,17 +33,17 @@ void InteractionSystem::update(
     const glm::vec3& lookDirection
 )
 {
-    // React to the moment E goes down, not to every frame it is held.
+    // react to the moment E goes down
     bool keyDown = glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS;
     bool justPressed = keyDown && !keyWasDown;
     keyWasDown = keyDown;
 
     if (isBusy()) {
-        // Keep the player still while the close-up plays.
+        // keep player still while obect reacts
         playerPosition = standingSpot;
         timer += deltaTime;
 
-        // All done: the object is back to normal and so is the camera.
+        // object has finished reacting, camera returns to normal
         if (timer >= totalTime) {
             active = -1;
             timer = 0.0f;
@@ -55,7 +55,7 @@ void InteractionSystem::update(
         return;
     }
 
-    // Pressing E with nothing nearby (or while looking away) does nothing.
+    // do nothing if the player is not looking at any object
     int target = findTarget(playerPosition, lookDirection);
 
     if (target >= 0) {
@@ -75,8 +75,7 @@ int InteractionSystem::findTarget(
     const glm::vec3& lookDirection
 ) const
 {
-    // Only the direction along the floor matters, so looking a little
-    // up or down does not stop the player from interacting.
+    //looking a little up or down doesnt stop the player from interacting.
     glm::vec3 facing(lookDirection.x, 0.0f, lookDirection.z);
 
     if (glm::length(facing) < 0.001f) {
@@ -99,7 +98,7 @@ int InteractionSystem::findTarget(
             continue;  // too far away
         }
 
-        // Standing right on top of it counts as looking at it.
+        // standing on top is not looking at the object
         if (distance > 0.001f) {
             float cosine = glm::dot(facing, toObject / distance);
             cosine = glm::clamp(cosine, -1.0f, 1.0f);

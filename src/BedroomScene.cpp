@@ -12,14 +12,12 @@
 namespace fs = std::filesystem;
 
 namespace {
-    // Same floor height and room size as the study, so the player's
-    // eye height feels the same in both rooms.
+    // same floor height and room size as the study
     const float floorY = -0.65f;
     const float roomSize = 8.0f;        // the room is 8 x 8 metres
     const float wallMargin = 0.4f;      // how close the player may get to a wall
 
-    // Where each piece of furniture stands: x, z on the floor,
-    // its longest side in metres, and how much it is turned.
+    // where each piece of furniture stands
     struct Spot {
         float x, z, size, turn;
     };
@@ -33,13 +31,11 @@ namespace {
     const Spot lanternSpot      {  1.4f, -3.4f, 0.5f,   20.0f };
 
     const float deskLampSize = 0.65f;
-    // The chandelier hangs over the foot of the bed, so the player
-    // never walks into it.
+    // chandelier
     const float chandelierSize = 0.8f;
     const glm::vec3 chandelierHook(0.0f, floorY + 3.2f, -2.3f);  // ceiling height
 
-    // Poly Haven models unzip as  <name>_1k/<name>_1k.gltf  with their
-    // images in a "textures" folder next to the .gltf file.
+    // models and textures
     std::string modelsFolder()
     {
         return std::string(PROJECT_ROOT) + "/assets/models/";
@@ -58,8 +54,7 @@ namespace {
         return path;
     }
 
-    // Each model also needs one "backup" colour texture for any part that
-    // has no texture of its own. Any of its *_diff_* images will do.
+    // backup texture
     std::string colourTexture(const std::string& name)
     {
         fs::path folder = modelsFolder() + name + "_1k/textures";
@@ -84,14 +79,14 @@ namespace {
         return modelsFolder() + "bedroom_room/" + fileName;
     }
 
-    // Sends a model matrix to the shader and draws the model.
+    // send a model matrix to the shader and draw the model
     void drawAt(const Model& model, const glm::mat4& matrix, GLint location)
     {
         glUniformMatrix4fv(location, 1, GL_FALSE, glm::value_ptr(matrix));
         model.draw();
     }
 
-    // The way a model is facing after being turned by `turn` degrees.
+    // the direction a model faces when placed with standOnFloor()
     glm::vec3 facing(float turn)
     {
         float angle = glm::radians(turn);
@@ -111,8 +106,7 @@ BedroomScene::BedroomScene()
       lantern(polyHavenModel("Lantern_01"), colourTexture("Lantern_01")),
       chandelier(polyHavenModel("Chandelier_01"), colourTexture("Chandelier_01"))
 {
-    // The rocking chair: walk up to it and press E to watch it rock.
-    // The camera moves in front of the chair, a little above the seat.
+    //rocking chair
     glm::vec3 chairCentre(rockingChairSpot.x, floorY + 0.55f, rockingChairSpot.z);
     glm::vec3 chairFront = facing(rockingChairSpot.turn);
 
@@ -125,7 +119,7 @@ BedroomScene::BedroomScene()
     chair.reaction = Reaction::Rock;
     rockingChairId = interactions.add(chair);
 
-    // The lantern on the floor beside the bed: press E and it lights up.
+    // lantern
     glm::vec3 lanternCentre(lanternSpot.x, floorY + 0.25f, lanternSpot.z);
 
     Interactable light;
@@ -143,11 +137,10 @@ glm::mat4 BedroomScene::standOnFloor(
     const Model& model, float x, float z, float size, float turn
 ) const
 {
-    // Every model is loaded with its longest side 2 units long,
-    // so to make it `size` metres we scale by size / 2.
+    // scale model
     float scale = size / 2.0f;
 
-    // Lift it so its lowest point touches the floor.
+    
     float y = floorY - model.getBottom() * scale;
 
     glm::mat4 matrix = glm::translate(glm::mat4(1.0f), glm::vec3(x, y, z));
@@ -157,8 +150,7 @@ glm::mat4 BedroomScene::standOnFloor(
 
 float BedroomScene::topOf(const Model& model, float size) const
 {
-    // Models are centred, so the top is as far above the middle as the
-    // bottom is below it.
+    // center model
     float height = -2.0f * model.getBottom() * (size / 2.0f);
     return floorY + height;
 }
@@ -194,7 +186,7 @@ glm::vec3 BedroomScene::startPosition() const
 
 glm::vec3 BedroomScene::startDirection() const
 {
-    // Looking at the bed, slightly downward.
+    // looking aat the bed
     return glm::normalize(glm::vec3(0.0f, -0.2f, -1.0f));
 }
 
@@ -213,10 +205,10 @@ void BedroomScene::draw(
     float horror
 ) const
 {
-    // Floor and walls: an 8 x 8 metre box.
+    // floor and walls
     drawAt(room, standOnFloor(room, 0.0f, 0.0f, roomSize, 0.0f), modelLocation);
 
-    // Furniture that never moves.
+    // furniture
     drawAt(bed, standOnFloor(bed, bedSpot.x, bedSpot.z, bedSpot.size, bedSpot.turn), modelLocation);
 
     drawAt(
@@ -233,17 +225,16 @@ void BedroomScene::draw(
         modelLocation
     );
 
-    // The desk lamp sits on the nightstand: place it on the floor,
-    // then lift it by the nightstand's height.
+    // desk lamp
     float nightstandHeight = topOf(nightstand, nightstandSpot.size) - floorY;
     glm::mat4 lampMatrix = standOnFloor(
         deskLamp, nightstandSpot.x, nightstandSpot.z, deskLampSize, 200.0f
     );
     drawAt(deskLamp, slide(lampMatrix, glm::vec3(0.0f, nightstandHeight, 0.0f)), modelLocation);
 
-    // ---- Horror: things start moving on their own ----
+    // moving things in horror mode
 
-    // The wardrobe shudders, as if something inside wants out.
+    // shuddering wardrobe
     glm::mat4 wardrobeMatrix = standOnFloor(
         wardrobe, wardrobeSpot.x, wardrobeSpot.z, wardrobeSpot.size, wardrobeSpot.turn
     );
@@ -254,7 +245,7 @@ void BedroomScene::draw(
     );
     drawAt(wardrobe, wardrobeMatrix, modelLocation);
 
-    // The gothic chair slowly slides toward the bed and back.
+    // The gothic chair moving
     glm::mat4 gothicMatrix = standOnFloor(
         gothicChair, gothicChairSpot.x, gothicChairSpot.z,
         gothicChairSpot.size, gothicChairSpot.turn
@@ -263,7 +254,7 @@ void BedroomScene::draw(
     gothicMatrix = slide(gothicMatrix, facing(gothicChairSpot.turn) * creep);
     drawAt(gothicChair, gothicMatrix, modelLocation);
 
-    // The chandelier swings from its hook.
+    // chandelier swinging
     float chandelierScale = chandelierSize / 2.0f;
     float chandelierTop = -chandelier.getBottom();  // models are centred
     glm::mat4 chandelierMatrix = glm::translate(
@@ -278,10 +269,9 @@ void BedroomScene::draw(
     );
     drawAt(chandelier, chandelierMatrix, modelLocation);
 
-    // ---- The two interactive objects ----
+    // 2 interactive objects
 
-    // Rocking chair: rocks by itself in horror mode, and rocks harder
-    // when the player interacts with it. Both rock around its base.
+    // rocking chair moves
     glm::vec3 chairBase(0.0f, rockingChair.getBottom(), 0.0f);
     glm::mat4 chairMatrix = standOnFloor(
         rockingChair, rockingChairSpot.x, rockingChairSpot.z,
@@ -292,7 +282,7 @@ void BedroomScene::draw(
     chairMatrix = interactions.animate(rockingChairId, chairMatrix, chairBase);
     drawAt(rockingChair, chairMatrix, modelLocation);
 
-    // Lantern: glows when interacted with, and flickers red in horror mode.
+    // Lantern glows
     glm::vec3 glow = interactions.glow(lanternId);
     float flicker = 0.5f + 0.5f * std::sin(time * 11.0f) * std::sin(time * 3.7f);
     glow += horror * flicker * glm::vec3(0.8f, 0.05f, 0.02f);
@@ -304,6 +294,6 @@ void BedroomScene::draw(
         modelLocation
     );
 
-    // Switch the glow off again so nothing else lights up.
+    // switch off glow
     glUniform3f(glowLocation, 0.0f, 0.0f, 0.0f);
 }
