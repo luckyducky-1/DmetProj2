@@ -8,7 +8,7 @@
 #include <cmath>
 #include <iostream>
 
-// ---------------- settings ----------------
+// settings
 
 const glm::vec3 WORLD_UP = glm::vec3(0.0f, 1.0f, 0.0f);
 
@@ -56,7 +56,7 @@ SceneInfo g_scenes[2] = {
       glm::vec3(0.0f, -0.65f, 3.2f), -90.0f },
 };
 
-// ---------------- state ----------------
+// state
 
 int       g_currentScene = 1;
 glm::vec3 g_playerPos    = g_scenes[0].spawn;
@@ -73,7 +73,7 @@ bool   g_firstMouse      = true;
 double g_lastMouseX      = 0.0;
 double g_lastMouseY      = 0.0;
 
-// ---------------- helpers ----------------
+// helpers
 
 SceneInfo& currentScene()
 {
@@ -87,7 +87,7 @@ glm::vec3 getWalkFront()
     return glm::normalize(glm::vec3(std::cos(yawRad), 0.0f, std::sin(yawRad)));
 }
 
-// direction the camera looks in (same maths as the lab template)
+// camera look direction
 glm::vec3 getLookFront(float yaw, float pitch)
 {
     float yawRad   = glm::radians(yaw);
@@ -158,7 +158,7 @@ void switchScene()
     std::cout << "Scene " << g_currentScene << std::endl;
 }
 
-// ---------------- input callbacks (same style as the lab template) ----------------
+// input callbacks
 
 void mouseButtonCallback(GLFWwindow* window, int button, int action, int /*mods*/)
 {
@@ -258,7 +258,7 @@ void setupPlayerCamera(GLFWwindow* window)
 //req: frame-rate independent keyboard movement and turning
 void processInput(GLFWwindow* window, float deltaTime)
 {
-    // speed * deltaTime = same speed on fast and slow computers
+    // speed * deltaTime keeps it the same on any computer
     float speed = MOVE_SPEED * deltaTime;
     if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
         speed *= SPRINT_MULTIPLIER;
@@ -303,7 +303,7 @@ void processInput(GLFWwindow* window, float deltaTime)
     }
 }
 
-// ---------------- camera matrices ----------------
+// camera matrices
 
 glm::vec3 getEyePosition()
 {
@@ -391,7 +391,7 @@ glm::mat4 getProjectionMatrix(int width, int height)
         float halfH = g_orthoHalfHeight;
         float halfW = halfH * aspect;
 
-        // start drawing just inside the room so the near wall does not block the view
+        // start just inside the room so the near wall doesnt block the view
         float nearCut = FIXED_VIEW_DISTANCE - currentScene().roomHalfSize + 0.15f;
         return glm::ortho(-halfW, halfW, -halfH, halfH, nearCut, FIXED_VIEW_DISTANCE * 2.0f);
     }
@@ -400,7 +400,7 @@ glm::mat4 getProjectionMatrix(int width, int height)
     return glm::perspective(glm::radians(g_fov), aspect, NEAR_PLANE, FAR_PLANE);
 }
 
-// ---------------- player model ----------------
+// player model
 
 //req: draw the player model
 void drawPlayer(const Model& player, GLint locModel)

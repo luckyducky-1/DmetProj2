@@ -18,8 +18,7 @@ uniform vec3 spotPosition;
 uniform vec3 spotDirection;
 uniform vec3 spotColor;
 
-// Extra light an object gives off by itself (used for the glowing
-// lantern). Stays black for everything else.
+// glow for objects like the lantern, black otherwise
 uniform vec3 glowColor;
 
 vec3 diffuseLight(vec3 normal, vec3 toLight, vec3 color)
@@ -35,7 +34,7 @@ void main()
 
     vec3 lighting = vec3(0.10);
 
-    // Directional light has the same direction across the scene.
+    // directional light, same direction everywhere
     lighting += diffuseLight(
         normal,
         normalize(-directionalDirection),

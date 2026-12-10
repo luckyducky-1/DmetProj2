@@ -1,6 +1,6 @@
 #pragma once
 
-// glad loads the OpenGL 3.3 functions (same loader on every platform).
+// glad loads OpenGL 3.3
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
 
@@ -36,10 +36,10 @@ float bottom = 0.0f;
 
     std::vector<Mesh> meshes;
 
-    // Used when a mesh has no texture of its own
+    // used when a mesh has no texture
     GLuint texture = 0;
 
-    // Textures loaded from the model's materials
+    // textures from the model's materials
     std::vector<GLuint> materialTextures;
 
     void loadTexture(const std::string& path);

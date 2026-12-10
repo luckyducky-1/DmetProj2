@@ -1,16 +1,13 @@
 #pragma once
 
-// Small helpers for moving objects around.
-// Used by the interaction system and by the horror effect in both scenes.
+// helpers for moving objects
 
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 
 #include <algorithm>
 
-// Turns a model around a point in its own space, such as its base,
-// a hinge, or the hook it hangs from. The pivot is given in the
-// model's own (unscaled) coordinates, the same ones getBottom() uses.
+// rotate a model around a pivot in its own space
 inline glm::mat4 rotateAround(
     const glm::mat4& model,
     const glm::vec3& pivot,
@@ -23,15 +20,13 @@ inline glm::mat4 rotateAround(
     return glm::translate(result, -pivot);
 }
 
-// Shifts a model by an offset in world space, after everything else.
+// move a model in world space
 inline glm::mat4 slide(const glm::mat4& model, const glm::vec3& offset)
 {
     return glm::translate(glm::mat4(1.0f), offset) * model;
 }
 
-// Horror mode is not just on or off: it fades in and out over about
-// a second and a half, so objects drift into motion instead of jumping.
-// Returns 0 when fully off and 1 when fully on.
+// horror fades in and out, 0 = off, 1 = on
 inline float fadeHorror(float current, bool horrorOn, float deltaTime)
 {
     float target = horrorOn ? 1.0f : 0.0f;
