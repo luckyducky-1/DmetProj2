@@ -47,24 +47,6 @@ const aiScene* scene = importer.ReadFile(
     modelPath,
     importFlags
 );
-if (scene &&
-    modelPath.find("Old_Antique_Standing_Globe_") != std::string::npos) {
-
-    std::cout << "\nGlobe nodes:\n";
-
-    auto printNodes = [&](auto&& self, const aiNode* node, int depth) -> void {
-        std::cout << std::string(depth * 2, ' ')
-                  << node->mName.C_Str()
-                  << " | Meshes: " << node->mNumMeshes
-                  << std::endl;
-
-        for (unsigned int i = 0; i < node->mNumChildren; ++i) {
-            self(self, node->mChildren[i], depth + 1);
-        }
-    };
-
-    printNodes(printNodes, scene->mRootNode, 0);
-}
     if (!scene || !scene->mRootNode || !scene->HasMeshes()) {
         throw std::runtime_error(
             "Cannot load model: " + modelPath +
@@ -206,51 +188,7 @@ const auto& uv = source->mTextureCoords[0][i];
             meshes.emplace_back();
             Mesh& mesh = meshes.back();
             mesh.name = source->mName.C_Str();
-      if (isGlobe && m == 1) {
-    float sphereMin[3] = {
-        std::numeric_limits<float>::max(),
-        std::numeric_limits<float>::max(),
-        std::numeric_limits<float>::max()
-    };
-
-    float sphereMax[3] = {
-        std::numeric_limits<float>::lowest(),
-        std::numeric_limits<float>::lowest(),
-        std::numeric_limits<float>::lowest()
-    };
-
-    for (const auto& vertex : vertices) {
-        for (int i = 0; i < 3; ++i) {
-            sphereMin[i] = std::min(sphereMin[i], vertex.position[i]);
-            sphereMax[i] = std::max(sphereMax[i], vertex.position[i]);
-        }
-    }
-
-    std::cout << "Sphere center: "
-              << (sphereMin[0] + sphereMax[0]) * 0.5f << ", "
-              << (sphereMin[1] + sphereMax[1]) * 0.5f << ", "
-              << (sphereMin[2] + sphereMax[2]) * 0.5f
-              << std::endl;
-}
-
-
-            // print globe parts to find the sphere
-if (modelPath.find("globe_separated.glb") != std::string::npos) {
-    std::cout << "Globe mesh " << m
-              << " | Name: " << mesh.name
-              << " | Vertices: " << source->mNumVertices
-              << std::endl;
-}
             mesh.indexCount = static_cast<GLsizei>(indices.size());
-  if (modelPath.find("treasure_chest") != std::string::npos) {
-    std::cout << "Mesh index: " << m
-              << " | Name: " << mesh.name
-              << " | Vertices: " << source->mNumVertices
-              << std::endl;
-}
-            if (modelPath.find("treasure_chest") != std::string::npos) {
-    std::cout << "Chest mesh: " << mesh.name << std::endl;
-}
 // use the mesh's own texture if it has one
 const aiMaterial* material =
     scene->mMaterials[source->mMaterialIndex];

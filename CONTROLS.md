@@ -1,52 +1,63 @@
 # Controls
 
-Keep this list up to date whenever you add or change a key.
-Status: done = works now, planned = still to be built.
+Team doc only (not part of the submission). Keep it up to date when a key changes.
 
 ## Moving around
 
-| Key | What it does | Scene | Owner | Status |
-|---|---|---|---|---|
-| W / S | Walk forward / backward | Both | Jana | done |
-| A / D | Step left / right | Both | Jana | done |
-| Left / Right arrows | Turn left / right | Both | Jana | done |
-| Up / Down arrows | Look up / down | Both | Jana | planned |
-| Esc | Quit | Both | - | done |
+| Key | What it does | Scenes |
+|---|---|---|
+| W / S | Walk forward / backward | Both |
+| A / D | Step left / right | Both |
+| Left / Right arrows | Turn left / right | Both |
+| Up / Down arrows | Look up / down | Both |
+| Hold right mouse + move | Look around | Both |
+| Mouse wheel | Zoom | Both |
+| Esc | Quit | Both |
 
-## Interacting
-
-| Key | What it does | Scene | Owner | Status |
-|---|---|---|---|---|
-| E | Interact with the object you are close to and facing (camera moves in, object reacts, then everything resets) | Bedroom | Naaz | done |
-| E | Spin the globe (old code, to be moved onto the shared interaction system) | Study | Arwa | done |
-| O | Open / close the chest (old code, to be moved onto E) | Study | Arwa | done |
-
-Bedroom objects you can interact with:
-- Rocking chair: rocks back and forth
-- Lantern: lights up with a warm glow
-
-## Lights and horror
-
-| Key | What it does | Scene | Owner | Status |
-|---|---|---|---|---|
-| H | Horror mode on / off (lights dim and flicker red, objects move by themselves) | Both | Arwa (lights), Naaz (objects), Jana (camera shake) | done, camera shake planned |
-| Hold 1 | Show only the moonlight (directional light) | Both | Arwa | done |
-| Hold 2 | Show only the lamp (point light) | Both | Arwa | done |
-| Hold 3 | Show only the spotlight | Both | Arwa | done |
+Walking works in every view. Footstep and wall-bump sounds play automatically.
 
 ## Scenes and cameras
 
-| Key | What it does | Scene | Owner | Status |
-|---|---|---|---|---|
-| Tab | Switch between the study and the bedroom (temporary, for testing) | Both | Naaz, to be replaced by Jana | done |
-| ? | Switch scenes (final key) | Both | Jana | planned |
-| ? | First-person / third-person camera | Both | Jana | planned |
-| ? | Top view button | Both | Jana | planned |
-| ? | Front view button | Both | Jana | planned |
-| ? | Side view button | Both | Jana | planned |
-| ? | Perspective view button | Both | Jana | planned |
+| Key / button | What it does |
+|---|---|
+| Tab | Switch between the study and the bedroom (any time) |
+| C | First person / third person |
+| 4 or TOP button | Top view (press again to go back) |
+| 5 or FRONT button | Front view (press again to go back) |
+| 6 or SIDE button | Side view (press again to go back) |
+| 7 or PERSP button | Toggle first person / third person |
+| R | Back to normal navigation (first person, normal zoom) |
 
-## Free keys
+## Interacting
 
-Already taken: W A S D E O H 1 2 3 Tab Esc and the arrow keys.
-Pick new keys from what is left so nothing clashes.
+Walk close to an object, face it, and press **E**. The camera glides to a close-up, the object reacts, then everything resets by itself. E does nothing in the top, front and side views. Interactions always play in first person (third person comes back afterwards).
+
+Study:
+- Globe: spins
+- Chest: lid opens, then closes
+- Clock: rocks
+- Lamp: glows
+
+Bedroom:
+- Rocking chair: rocks
+- Lantern: glows
+- Armchair: spins
+- Wardrobe: floats
+
+## Lights and horror
+
+| Key | What it does |
+|---|---|
+| H | Horror mode on / off (camera shake, dim flickering red light, objects move, horror sound loop) |
+| L | Change the lamp light colour (the lamp also pulses slowly by itself) |
+| Hold 1 | Show only the moonlight (directional light) |
+| Hold 2 | Show only the lamp (point light) |
+| Hold 3 | Show only the spotlight |
+
+## Sound effects
+
+Footstep, wall bump, scene switch, camera view change, horror loop.
+
+## Keys already taken
+
+W A S D E C H L R 1 2 3 4 5 6 7 Tab Esc, arrows, Shift (faster walking).
